@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from amplifier_capability_status import core as S  # noqa: E402
+from amplifier_capability_smart_status import core as S  # noqa: E402
 
 import golden_cases  # noqa: E402
 
@@ -434,10 +434,10 @@ class GoldenTests(unittest.TestCase):
 
 class PackageTests(unittest.TestCase):
     def test_version_and_entry_points_agree(self):
-        import amplifier_capability_status as pkg
+        import amplifier_capability_smart_status as pkg
         self.assertEqual(pkg.__version__, S.VERSION)
         for cmd in ([sys.executable, SCRIPT, "--version"],
-                    [sys.executable, "-m", "amplifier_capability_status", "--version"]):
+                    [sys.executable, "-m", "amplifier_capability_smart_status", "--version"]):
             r = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT / "src")
             self.assertEqual(r.stdout.strip(), S.VERSION, r.stderr)
 

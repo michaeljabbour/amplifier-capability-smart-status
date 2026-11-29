@@ -27,7 +27,7 @@ ASSETS = {"theme/style.css": "family.css", "style.css": "style.css", "site.js": 
 
 
 def version() -> str:
-    text = (ROOT / "src" / "amplifier_capability_status" / "core.py").read_text(encoding="utf-8")
+    text = (ROOT / "src" / "amplifier_capability_smart_status" / "core.py").read_text(encoding="utf-8")
     m = re.search(r'^VERSION = "([^"]+)"', text, re.M)
     if not m:
         raise SystemExit("build_site: VERSION not found in core.py")
@@ -69,7 +69,7 @@ def check() -> int:
         if url.startswith("#"):
             if f'id="{url[1:]}"' not in page:
                 problems.append(f"missing anchor {url}")
-        elif url.startswith("https://github.com/michaeljabbour/amplifier-capability-status") and attr == "href":
+        elif url.startswith("https://github.com/michaeljabbour/amplifier-capability-smart-status") and attr == "href":
             continue
         elif url.startswith(("http:", "https:", "//")):
             problems.append(f"third-party {attr}: {url}")

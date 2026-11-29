@@ -1,4 +1,4 @@
-"""amplifier-capability-status: a harness-agnostic project status board.
+"""amplifier-capability-smart-status: a harness-agnostic project status board.
 
 The library is `core`; the `status` command is a thin wrapper around `main`.
 """

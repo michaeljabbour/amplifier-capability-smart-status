@@ -9,7 +9,7 @@ bundle:
 
 hooks:
   - module: hooks-status
-    source: git+https://github.com/michaeljabbour/amplifier-capability-status@main#subdirectory=adapters/amplifier/module
+    source: git+https://github.com/michaeljabbour/amplifier-capability-smart-status@main#subdirectory=adapters/amplifier/module
     config:
       # Command that runs the status CLI. The installer puts `status` on PATH
       # (~/.local/bin/status); otherwise use ["python3", "/abs/path/status.py"].

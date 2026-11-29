@@ -35,7 +35,7 @@ class InstallTests(unittest.TestCase):
     def test_round_trip(self):
         r = self.run_installer("install")
         self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
-        for rel in ("SKILL.md", "scripts/status", "scripts/amplifier_capability_status/core.py", RECEIPT):
+        for rel in ("SKILL.md", "scripts/status", "scripts/amplifier_capability_smart_status/core.py", RECEIPT):
             self.assertTrue((self.target / rel).is_file(), rel)
         self.assertFalse((self.home / ".agents").exists())  # only detected harnesses
         self.assertIn(f"wrote {self.target / 'SKILL.md'}", r.stdout)
@@ -108,6 +108,27 @@ class InstallTests(unittest.TestCase):
         self.assertIn(f"kept old {old}", r.stdout)
         self.assertTrue((old / "SKILL.md").is_file())
 
+    def test_install_written_under_the_old_project_name_is_still_ours(self):
+        """0.3.0 receipts and launcher say amplifier-capability-status; a rerun must migrate them."""
+        import json
+        self.assertEqual(self.run_installer("install").returncode, 0)
+        old = self.target.parent / "status"
+        self.target.rename(old)
+        receipt = json.loads((old / RECEIPT).read_text())
+        receipt["id"] = "amplifier-capability-status"
+        (old / RECEIPT).write_text(json.dumps(receipt))
+        launcher = self.bin / "status"
+        launcher.write_text(launcher.read_text().replace("amplifier-capability-smart-status launcher",
+                                                         "amplifier-capability-status launcher"))
+        r = self.run_installer("install")
+        self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+        self.assertIn(f"removed old {old}", r.stdout)
+        self.assertIn("updated: launcher", r.stdout)
+        self.assertIn("amplifier-capability-smart-status launcher", launcher.read_text())
+        r = self.run_installer("uninstall")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertFalse(launcher.exists())
+
     def test_refuses_foreign_destination_and_launcher(self):
         foreign = self.home / "skills" / "smart-status"
         foreign.mkdir(parents=True)
@@ -161,7 +182,7 @@ class InstallTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("git"), "git not installed")
     def test_one_liner_shell_logic_sh_and_fish(self):
-        repo_url = "https://github.com/michaeljabbour/amplifier-capability-status"
+        repo_url = "https://github.com/michaeljabbour/amplifier-capability-smart-status"
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         install_doc = (ROOT / "docs" / "INSTALL.md").read_text(encoding="utf-8")
         line = next(l.strip() for l in readme.splitlines()

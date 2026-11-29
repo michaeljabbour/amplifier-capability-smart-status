@@ -28,7 +28,7 @@ OpenCode and Gemini equivalents when they exist; `--dest` overrides), writes a
   placement instead.
 - Runtime is Python 3.11+ standard library only. git and gh stay optional, and
   every code path must work without them.
-- The library (`src/amplifier_capability_status/`) holds all logic. `status.py`
+- The library (`src/amplifier_capability_smart_status/`) holds all logic. `status.py`
   and `skills/smart-status/scripts/status` are thin wrappers with no domain logic.
 - The rendered output is a contract. `python3 tests/golden_cases.py` must print
   `golden: all identical`. Never regenerate `tests/golden/` (`--write`) without

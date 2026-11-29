@@ -2,6 +2,11 @@
 
 ## 0.3.1 (2026-11-29)
 
+- The project is renamed amplifier-capability-status -> amplifier-capability-smart-status
+  (repository, checkout folder `~/.local/share/amplifier-capability-smart-status`,
+  Python package `amplifier_capability_smart_status`, site URL). The installer still
+  recognises receipts and the launcher written under the old name, so a rerun of the
+  new one-liner migrates an existing install. GitHub redirects the old repository URL.
 - The skill is renamed `status` -> `smart-status` (owner's choice): Claude Code has a
   built-in `/status` command, so `/status` never reached the skill. The `status`
   terminal command is unchanged. Rerunning the installer removes the old `status`

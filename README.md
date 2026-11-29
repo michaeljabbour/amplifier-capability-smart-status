@@ -11,7 +11,7 @@ used when they are present and are never required.
 Needs git and Python 3.11+. One line, safe to rerun (a rerun reports "unchanged"):
 
 ```sh
-git -C ~/.local/share/amplifier-capability-status pull -q --ff-only 2>/dev/null || git clone -q https://github.com/michaeljabbour/amplifier-capability-status ~/.local/share/amplifier-capability-status && python3 ~/.local/share/amplifier-capability-status/scripts/capability.py install
+git -C ~/.local/share/amplifier-capability-smart-status pull -q --ff-only 2>/dev/null || git clone -q https://github.com/michaeljabbour/amplifier-capability-smart-status ~/.local/share/amplifier-capability-smart-status && python3 ~/.local/share/amplifier-capability-smart-status/scripts/capability.py install
 ```
 
 From an existing checkout: `python3 scripts/capability.py install`. It copies
@@ -22,11 +22,11 @@ present; `--dest DIR` overrides), writes a `status` launcher to `~/.local/bin`,
 prints exactly what it wrote and changes no global settings.
 
 - **Verify:** `status --version`, then `cd "$(mktemp -d)" && status init && status show`
-- **Uninstall:** `python3 ~/.local/share/amplifier-capability-status/scripts/capability.py uninstall`
+- **Uninstall:** `python3 ~/.local/share/amplifier-capability-smart-status/scripts/capability.py uninstall`
   (removes only what install wrote)
 
 The same line updates an existing install: it pulls, then reinstalls only what changed.
-Details: [docs/INSTALL.md](docs/INSTALL.md). Site: https://michaeljabbour.github.io/amplifier-capability-status/
+Details: [docs/INSTALL.md](docs/INSTALL.md). Site: https://michaeljabbour.github.io/amplifier-capability-smart-status/
 
 ```text
 STATUS  Warp port  2026-11-29 09:56
@@ -259,7 +259,7 @@ Options:
 
 1. **Plugin:** this repo is a plugin (`.claude-plugin/plugin.json`,
    `hooks/hooks.json`, `skills/smart-status/SKILL.md`). Try it with
-   `claude --plugin-dir /path/to/amplifier-capability-status`.
+   `claude --plugin-dir /path/to/amplifier-capability-smart-status`.
 2. **Project hooks:** `status install-hooks --harness claude-code` prints the
    change. Add `--yes` to write it. It merges two hooks into
    `.claude/settings.local.json` (`--shared` writes `.claude/settings.json`

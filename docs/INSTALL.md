@@ -15,7 +15,7 @@ python3 scripts/capability.py install
 From GitHub (safe to rerun; it also updates an existing install):
 
 ```sh
-git -C ~/.local/share/amplifier-capability-status pull -q --ff-only 2>/dev/null || git clone -q https://github.com/michaeljabbour/amplifier-capability-status ~/.local/share/amplifier-capability-status && python3 ~/.local/share/amplifier-capability-status/scripts/capability.py install
+git -C ~/.local/share/amplifier-capability-smart-status pull -q --ff-only 2>/dev/null || git clone -q https://github.com/michaeljabbour/amplifier-capability-smart-status ~/.local/share/amplifier-capability-smart-status && python3 ~/.local/share/amplifier-capability-smart-status/scripts/capability.py install
 ```
 
 Run it again whenever you like. An identical rerun prints `unchanged` for
@@ -59,7 +59,7 @@ When none exists, `~/.agents/skills/smart-status/` is used. Each skill folder ge
 status/
   SKILL.md                                  the portable method agents follow
   scripts/status                            launcher (python3)
-  scripts/amplifier_capability_status/*.py  the stdlib library
+  scripts/amplifier_capability_smart_status/*.py  the stdlib library
   .capability-receipt.json                  version, source, git revision, sha256 per file
 ```
 

@@ -1,7 +1,7 @@
 # Local validation — 2026-11-29
 
 **L0 conformance passes locally on macOS with Python 3.15.2; no harness has been driven in a live session.**
-Public source at https://github.com/michaeljabbour/amplifier-capability-status
+Public source at https://github.com/michaeljabbour/amplifier-capability-smart-status
 (2026-11-29). No users or outside usefulness are claimed.
 
 ## Checks run
@@ -23,10 +23,10 @@ Public source at https://github.com/michaeljabbour/amplifier-capability-status
 
 | Surface | Status |
 | --- | --- |
-| CLI and library | Verified by unit, golden and CLI tests; `python3 -m amplifier_capability_status` and `status.py` both work. |
+| CLI and library | Verified by unit, golden and CLI tests; `python3 -m amplifier_capability_smart_status` and `status.py` both work. |
 | Installer (install / rerun unchanged / check / uninstall) | Verified by hand: install, rerun `unchanged`, verify, check, uninstall then `nothing to uninstall`, no files left in the temp HOME. Not yet run against the real HOME. |
 | Claude Code | Verified 2026-11-29: the installed skill was discovered in a live session, and `claude -p` in a fresh fictional project answered "where are we?" by printing the board unprompted. Hooks (`install-hooks`) not exercised live. |
-| Amplifier bundle, behavior and hook module | Unverified: not loaded in a live Amplifier session. `behaviors/status.yaml` module `source:` updated from `status:adapters/amplifier/module` to `git+https://github.com/michaeljabbour/amplifier-capability-status@main#subdirectory=adapters/amplifier/module`; live resolution not measured. |
+| Amplifier bundle, behavior and hook module | Unverified: not loaded in a live Amplifier session. `behaviors/status.yaml` module `source:` updated from `status:adapters/amplifier/module` to `git+https://github.com/michaeljabbour/amplifier-capability-smart-status@main#subdirectory=adapters/amplifier/module`; live resolution not measured. |
 | Antigravity | Global skill discovery paths verified (`~/.gemini/config/skills/` and `~/.agents/skills/`; `~/.gemini/skills/` is not scanned). Live activation: self-reported by the Antigravity session on 2026-11-29. |
 | Codex, OpenCode | Verified 2026-11-29: `codex exec` and `opencode run` in a fresh fictional project printed the board for "where are we?" without being told about the skill. |
 | Gemini CLI | Not measured: the run stopped at authentication (the account needs `GOOGLE_CLOUD_PROJECT`), before the skill could be used. |

@@ -175,7 +175,7 @@ def _load_module():
     sys.path.insert(0, str(ROOT / "src"))
     sys.path.insert(0, str(ROOT))
     try:
-        from amplifier_capability_status import core as S  # type: ignore[import-not-found]
+        from amplifier_capability_smart_status import core as S  # type: ignore[import-not-found]
     except ImportError:
         import status as S  # type: ignore[import-not-found,no-redef]  # pre-0.2 layout
     return S

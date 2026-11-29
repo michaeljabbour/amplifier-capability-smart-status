@@ -28,11 +28,19 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CAPABILITY_ID = "amplifier-capability-status"
+CAPABILITY_ID = "amplifier-capability-smart-status"
 SKILL_NAME = "smart-status"
 LEGACY_SKILL_NAMES = ("status",)  # before 0.3.1; collided with Claude Code's built-in /status
 RECEIPT = ".capability-receipt.json"
-MARKER = "# amplifier-capability-status launcher (written by scripts/capability.py)"
+MARKER = "# amplifier-capability-smart-status launcher (written by scripts/capability.py)"
+# Before 0.3.1 the project was amplifier-capability-status. Its receipts and launcher
+# are still ours: recognised so a rerun migrates them instead of refusing them.
+LEGACY_IDS = ("amplifier-capability-status",)
+MARKERS = (MARKER, "# amplifier-capability-status launcher (written by scripts/capability.py)")
+
+
+def is_our_launcher(path: Path) -> bool:
+    return path.is_file() and any(m in path.read_text(errors="replace") for m in MARKERS)
 SKIP = {"__pycache__", ".DS_Store", RECEIPT}
 NEXT = "Next: {bin} --version, then in a project: {bin} init && {bin} show"
 
@@ -70,7 +78,7 @@ def find_python() -> str:
 # ------------------------------------------------------------- payload ----
 
 def version() -> str:
-    pkg = ROOT / "src" / "amplifier_capability_status"
+    pkg = ROOT / "src" / "amplifier_capability_smart_status"
     for name in ("__init__.py", "core.py"):
         try:
             m = re.search(r'^VERSION\s*=\s*"([^"]+)"', (pkg / name).read_text(encoding="utf-8"), re.M)
@@ -94,7 +102,7 @@ def payload() -> dict[str, bytes]:
     """Relative path inside <dest>/status/ -> file bytes."""
     files: dict[str, bytes] = {}
     skill = ROOT / "skills" / SKILL_NAME
-    pkg = ROOT / "src" / "amplifier_capability_status"
+    pkg = ROOT / "src" / "amplifier_capability_smart_status"
     if not (skill / "SKILL.md").is_file():
         raise InstallError(f"missing {skill / 'SKILL.md'}; run this from a full checkout")
     if not (pkg / "core.py").is_file():
@@ -104,7 +112,7 @@ def payload() -> dict[str, bytes]:
         if path.is_file() and not path.is_symlink() and not SKIP & set(rel.parts):
             files[rel.as_posix()] = path.read_bytes()
     for path in sorted(pkg.glob("*.py")):
-        files[f"scripts/amplifier_capability_status/{path.name}"] = path.read_bytes()
+        files[f"scripts/amplifier_capability_smart_status/{path.name}"] = path.read_bytes()
     return files
 
 
@@ -145,7 +153,7 @@ def legacy_installed(args) -> list[Path]:
     roots = [Path(d).expanduser().resolve() for d in args.dest] if args.dest else \
         [skills for _, skills in candidates()]
     return [r / n for r in roots for n in LEGACY_SKILL_NAMES
-            if (read_receipt(r / n) or {}).get("id") == CAPABILITY_ID]
+            if read_receipt(r / n) is not None]
 
 
 def bin_path(args) -> Path:
@@ -161,7 +169,7 @@ def read_receipt(target: Path) -> dict | None:
         data = json.loads((target / RECEIPT).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
-    return data if isinstance(data, dict) and data.get("id") == CAPABILITY_ID else None
+    return data if isinstance(data, dict) and data.get("id") in (CAPABILITY_ID, *LEGACY_IDS) else None
 
 
 def edited_files(target: Path, receipt: dict) -> list[str]:
@@ -257,7 +265,7 @@ def cmd_install(args, dry_run: bool = False) -> int:
     if launcher is not None:
         if not launcher.exists() and not launcher.is_symlink():
             launcher_action = "install"
-        elif launcher.is_file() and MARKER in launcher.read_text(errors="replace"):
+        elif is_our_launcher(launcher):
             launcher_action = "unchanged" if launcher.read_text() == want_launcher else "update"
         elif args.force:
             launcher_action = "update"
@@ -342,7 +350,7 @@ def remove_target(t: Path, quiet: bool = False) -> None:
 def cmd_uninstall(args) -> int:
     targets = installed(args) + legacy_installed(args)
     launcher = None if args.no_bin else bin_path(args)
-    ours = launcher is not None and launcher.is_file() and MARKER in launcher.read_text(errors="replace")
+    ours = launcher is not None and is_our_launcher(launcher)
     if not targets and not ours:
         print("nothing to uninstall")
         return 0
@@ -395,7 +403,7 @@ def cmd_check(args) -> int:
                    "status init && status show in a temp project")
     launcher = None if args.no_bin else bin_path(args)
     if launcher is not None and launcher.exists():
-        mine = launcher.is_file() and MARKER in launcher.read_text(errors="replace")
+        mine = is_our_launcher(launcher)
         r = _run([str(launcher), "--version"]) if mine else None
         report(bool(mine and r and r.returncode == 0),
                f"launcher {launcher}" + ("" if mine else " is not ours"))

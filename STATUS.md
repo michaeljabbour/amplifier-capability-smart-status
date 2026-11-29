@@ -1,5 +1,5 @@
 +++
-title = "amplifier-capability-status"
+title = "amplifier-capability-smart-status"
 
 [[track]]
 name = "0.2.0 reshape & placement"

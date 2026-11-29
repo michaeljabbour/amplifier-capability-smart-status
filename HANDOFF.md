@@ -1,4 +1,4 @@
-# Handoff: amplifier-capability-status
+# Handoff: amplifier-capability-smart-status
 
 Read this, then `AGENTS.md` (repo rules), `docs/PLACEMENT.md` (why it is shaped
 this way) and `docs/VALIDATION.md` (what is and is not proven). This repository
@@ -7,8 +7,8 @@ run `status show`, `status log` or `status timeline` here.
 
 ## State (0.3.0, 2026-11-29)
 
-- **Public:** https://github.com/michaeljabbour/amplifier-capability-status (MIT),
-  site at https://michaeljabbour.github.io/amplifier-capability-status/ (built by
+- **Public:** https://github.com/michaeljabbour/amplifier-capability-smart-status (MIT),
+  site at https://michaeljabbour.github.io/amplifier-capability-smart-status/ (built by
   `scripts/build_site.py` from repository sources; Pages workflow on push to main).
 - **Shape:** a Skill over a deterministic Tool, engine None (right-shape placement).
   Not a Smart Tool; stdlib only; no daemon; no global settings changes.

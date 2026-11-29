@@ -2,9 +2,11 @@
   "schema_version": 1,
   "contract_version": "amplifier-capability/v1",
   "id": "status",
-  "name": "amplifier-capability-status",
+  "name": "amplifier-capability-smart-status",
   "display_name": "Status",
   "legacy_names": [
+    "amplifier-capability-status",
+    "status",
     "status-report"
   ],
   "version": "0.3.1",
@@ -77,8 +79,8 @@
       }
     },
     "library": {
-      "import": "amplifier_capability_status",
-      "path": "src/amplifier_capability_status",
+      "import": "amplifier_capability_smart_status",
+      "path": "src/amplifier_capability_smart_status",
       "runtime": "Python >=3.11 standard library only"
     },
     "hook_json": {
@@ -162,7 +164,10 @@
   },
   "source_policy": {
     "revision": "Installs the working tree of the checkout it is run from and records its Git revision in each receipt. No release tags yet.",
-    "publication": "Public source at https://github.com/michaeljabbour/amplifier-capability-status since 2026-11-29. No users or outside usefulness are claimed."
+    "publication": "Public source at https://github.com/michaeljabbour/amplifier-capability-smart-status since 2026-11-29. No users or outside usefulness are claimed."
   },
-  "repository_url": "https://github.com/michaeljabbour/amplifier-capability-status"
+  "repository_url": "https://github.com/michaeljabbour/amplifier-capability-smart-status",
+  "repository_aliases": [
+    "https://github.com/michaeljabbour/amplifier-capability-status"
+  ]
 }

@@ -1,4 +1,4 @@
-# Placement: amplifier-capability-status
+# Placement: amplifier-capability-smart-status
 
 Placed 2026-11-29 with the right-shape skill (Place mode, `references/rubric.md`).
 Arithmetic checked by `scripts/validate_placement.py`:

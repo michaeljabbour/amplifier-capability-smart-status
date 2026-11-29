@@ -14,8 +14,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from amplifier_capability_status import core as S  # noqa: E402
-from amplifier_capability_status import history as H  # noqa: E402
+from amplifier_capability_smart_status import core as S  # noqa: E402
+from amplifier_capability_smart_status import history as H  # noqa: E402
 
 import golden_cases  # noqa: E402
 
