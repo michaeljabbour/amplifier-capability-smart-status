@@ -15,7 +15,7 @@ python3 scripts/capability.py install
 From GitHub (safe to rerun; it also updates an existing install):
 
 ```sh
-git clone -q https://github.com/michaeljabbour/amplifier-capability-status ~/.local/share/amplifier-capability-status 2>/dev/null; git -C ~/.local/share/amplifier-capability-status pull -q --ff-only && python3 ~/.local/share/amplifier-capability-status/scripts/capability.py install
+DIR=~/.local/share/amplifier-capability-status; ([ -d "$DIR/.git" ] || git clone -q https://github.com/michaeljabbour/amplifier-capability-status "$DIR") && git -C "$DIR" pull -q --ff-only && python3 "$DIR/scripts/capability.py" install
 ```
 
 Run it again whenever you like. An identical rerun prints `unchanged` for
@@ -50,6 +50,7 @@ folder already exists:
 | `~/.codex` | `~/.codex/skills/status/` |
 | `~/.config/opencode` | `~/.config/opencode/skills/status/` |
 | `~/.opencode` | `~/.opencode/skills/status/` |
+| `~/.gemini/config` | `~/.gemini/config/skills/status/` |
 | `~/.gemini` | `~/.gemini/skills/status/` |
 
 When none exists, `~/.agents/skills/status/` is used. Each skill folder gets:

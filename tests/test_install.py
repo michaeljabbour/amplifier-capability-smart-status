@@ -67,7 +67,7 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertFalse(self.target.exists())
         self.assertFalse(launcher.exists())
-        self.assertEqual(list((self.home / ".claude" / "skills").iterdir()), [])
+        self.assertFalse((self.home / ".claude" / "skills").exists())  # created by install, tidied on uninstall
         self.assertIn("nothing to uninstall", self.run_installer("uninstall").stdout)
 
     def test_launcher_pins_a_new_enough_python(self):
@@ -127,6 +127,19 @@ class InstallTests(unittest.TestCase):
         r = self.run_installer("install", "--no-bin")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertTrue((self.home / ".agents" / "skills" / "status" / "SKILL.md").is_file())
+
+    def test_antigravity_discovery_and_preserves_existing_skills_dir(self):
+        (self.home / ".claude").rmdir()
+        ag_skills = self.home / ".gemini" / "config" / "skills"
+        ag_skills.mkdir(parents=True)
+        r = self.run_installer("install", "--no-bin")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue((ag_skills / "status" / "SKILL.md").is_file())
+        self.assertTrue((self.home / ".gemini" / "skills" / "status" / "SKILL.md").is_file())
+        r = self.run_installer("uninstall", "--no-bin")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue(ag_skills.is_dir())  # existed before install: kept
+        self.assertFalse((self.home / ".gemini" / "skills").exists())  # created by install: tidied
 
 
 if __name__ == "__main__":

@@ -121,6 +121,7 @@ def candidates() -> list[tuple[Path, Path]]:
             (home / ".codex", home / ".codex" / "skills"),
             (home / ".config" / "opencode", home / ".config" / "opencode" / "skills"),
             (home / ".opencode", home / ".opencode" / "skills"),
+            (home / ".gemini" / "config", home / ".gemini" / "config" / "skills"),
             (home / ".gemini", home / ".gemini" / "skills")]
 
 
@@ -196,6 +197,7 @@ def plan_target(target: Path, files: dict[str, bytes], force: bool) -> tuple[str
 
 def write_target(target: Path, files: dict[str, bytes]) -> list[Path]:
     old = read_receipt(target) or {}
+    created_parent = bool(old.get("created_parent")) if old else not target.parent.exists()
     written = []
     for rel, data in files.items():
         p = target / rel
@@ -211,7 +213,8 @@ def write_target(target: Path, files: dict[str, bytes]) -> list[Path]:
             (target / rel).unlink(missing_ok=True)
             _prune(target / rel, target)
     receipt = {"id": CAPABILITY_ID, "version": version(), "source": str(ROOT),
-               "revision": revision(), "files": {rel: sha(d) for rel, d in files.items()}}
+               "revision": revision(), "created_parent": created_parent,
+               "files": {rel: sha(d) for rel, d in files.items()}}
     (target / RECEIPT).write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
     written.append(target / RECEIPT)
     return written
@@ -281,7 +284,8 @@ def cmd_install(args, dry_run: bool = False) -> int:
         launcher.chmod(0o755)
         print(f"  wrote {launcher}")
     name = args.bin_name if launcher is not None else f'"{python}" "{targets[0] / "scripts" / "status"}"'
-    if launcher is not None and str(launcher.parent) not in os.environ.get("PATH", "").split(os.pathsep):
+    path_entries = {os.path.normpath(p) for p in os.environ.get("PATH", "").split(os.pathsep) if p}
+    if launcher is not None and os.path.normpath(str(launcher.parent)) not in path_entries:
         print(f"Note: {launcher.parent} is not on PATH; add it, or call {launcher} directly.")
         name = str(launcher)
     print(NEXT.format(bin=name))
@@ -321,6 +325,12 @@ def cmd_uninstall(args) -> int:
         try:
             t.rmdir()
             print(f"removed {t}")
+            if receipt.get("created_parent"):
+                try:
+                    t.parent.rmdir()
+                    print(f"removed {t.parent}")
+                except OSError:
+                    pass
         except OSError:
             print(f"kept {t} (it holds files this installer did not write)")
     if ours and launcher is not None:

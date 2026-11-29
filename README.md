@@ -1,19 +1,25 @@
 # status
 
+A project status board for any agent harness. One plain file (`STATUS.md`)
+holds the tracks; one stdlib Python package (the `status` command) renders them, adds
+what is running in parallel, what is blocked and what is waiting on you, and
+says when a report is due. No daemon and no dependencies. git and `gh` are
+used when they are present and are never required.
+
 ## If you are an AI installing this
 
 Needs git and Python 3.11+. One line, safe to rerun (a rerun reports "unchanged"):
 
 ```sh
-git clone -q https://github.com/michaeljabbour/amplifier-capability-status ~/.local/share/amplifier-capability-status 2>/dev/null; git -C ~/.local/share/amplifier-capability-status pull -q --ff-only && python3 ~/.local/share/amplifier-capability-status/scripts/capability.py install
+DIR=~/.local/share/amplifier-capability-status; ([ -d "$DIR/.git" ] || git clone -q https://github.com/michaeljabbour/amplifier-capability-status "$DIR") && git -C "$DIR" pull -q --ff-only && python3 "$DIR/scripts/capability.py" install
 ```
 
 From an existing checkout: `python3 scripts/capability.py install`. It copies
 the `status` skill (`skills/status/`, with its stdlib package) into every
-detected skill folder (`~/.claude/skills`, `~/.agents/skills`, Codex, OpenCode
-and Gemini folders when present; `--dest DIR` overrides), writes a `status`
-launcher to `~/.local/bin`, prints exactly what it wrote and changes no global
-settings.
+detected skill folder (`~/.claude/skills`, `~/.agents/skills`, Codex, OpenCode,
+Antigravity `~/.gemini/config/skills` and Gemini CLI `~/.gemini/skills` when
+present; `--dest DIR` overrides), writes a `status` launcher to `~/.local/bin`,
+prints exactly what it wrote and changes no global settings.
 
 - **Verify:** `status --version`, then `cd "$(mktemp -d)" && status init && status show`
 - **Uninstall:** `python3 ~/.local/share/amplifier-capability-status/scripts/capability.py uninstall`
@@ -21,12 +27,6 @@ settings.
 
 The same line updates an existing install: it pulls, then reinstalls only what changed.
 Details: [docs/INSTALL.md](docs/INSTALL.md).
-
-A project status board for any agent harness. One plain file (`STATUS.md`)
-holds the tracks; one stdlib Python package (the `status` command) renders them, adds
-what is running in parallel, what is blocked and what is waiting on you, and
-says when a report is due. No daemon and no dependencies. git and `gh` are
-used when they are present and are never required.
 
 ```text
 STATUS  Warp port  2026-11-29 09:56
