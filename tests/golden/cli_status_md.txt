@@ -42,19 +42,18 @@ Search v2                          ░░░░░░░░░░  ~0%          
 DEMO OVERALL                       ██░░░░░░░░ ~18%
 ~ = estimate: no evidence linked for that track
 
-RUNNING IN PARALLEL (1)
-  API                                 agent:a
+WAITING ON YOU (1)
+  Deploy                              Approve prod
 
 BLOCKED (1)
   Search v2                           on: index quota
                                       unblock: ops
 
-WAITING ON YOU (1)
-  Deploy                              Approve prod
+RUNNING IN PARALLEL (1)
+  API                                 agent:a
 
 EVIDENCE
   API                                 commit 1
-  Deploy                              none (percent is an estimate)
-  Search v2                           none (percent is an estimate)
+  (2 tracks have no evidence yet; shown as ~ estimates)
 ```
 <!-- status:end -->

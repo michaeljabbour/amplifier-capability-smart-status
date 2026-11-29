@@ -18,24 +18,23 @@ Search v2                          ░░░░░░░░░░  ~0%          
 DEMO OVERALL                       ██░░░░░░░░ ~18%
 ~ = estimate: no evidence linked for that track
 
-RUNNING IN PARALLEL (1)
-  API                                 agent:a                       updated just now
+WAITING ON YOU (1)
+  Deploy                              Approve prod
 
 BLOCKED (1)
   Search v2                           on: index quota
                                       unblock: ops
 
-WAITING ON YOU (1)
-  Deploy                              Approve prod
+RUNNING IN PARALLEL (1)
+  API                                 agent:a                       updated just now
 
 EVIDENCE
   API                                 commit 1
-  Deploy                              none (percent is an estimate)
-  Search v2                           none (percent is an estimate)
+  (2 tracks have no evidence yet; shown as ~ estimates)
 
 SIGNALS
   git: not available
-  gh: not used (not installed, not signed in, no remote, or disabled)
+  gh: not used (disabled by STATUS_NO_GH)
   last report: never; turns since: 1
   due because: no report yet
 ```
@@ -43,5 +42,5 @@ SIGNALS
 
 $ status hook claude-code
 [exit 0]
-{"systemMessage": "\nSTATUS  Demo  2026-11-29 15:16\n\nTRACK                              PROGRESS                 STATE\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nAPI                                \u2588\u2588\u2588\u2588\u2588\u2588\u2591\u2591\u2591\u2591  55%          Building\nDeploy                             \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591  ~0%          Waiting on you\nSearch v2                          \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591  ~0%          Blocked\nX                                  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591  ~0%          Blocked\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nDEMO OVERALL                       \u2588\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591 ~14%\n~ = estimate: no evidence linked for that track\n\nRUNNING IN PARALLEL (1)\n  API                                 agent:a                       updated just now\n\nBLOCKED (2)\n  Search v2                           on: index quota\n                                      unblock: ops\n  X                                   on: keys\n                                      unblock: unassigned\n\nWAITING ON YOU (1)\n  Deploy                              Approve prod\n\nEVIDENCE\n  API                                 commit 1\n  Deploy                              none (percent is an estimate)\n  Search v2                           none (percent is an estimate)\n  X                                   none (percent is an estimate)\n\nSIGNALS\n  git: not available\n  gh: not used (not installed, not signed in, no remote, or disabled)\n  last report: just now; turns since: 0\n  due because: newly blocked or waiting on you: X"}
+{"systemMessage": "\nSTATUS  Demo  2026-11-29 15:16\n\nTRACK                              PROGRESS                 STATE\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nAPI                                \u2588\u2588\u2588\u2588\u2588\u2588\u2591\u2591\u2591\u2591  55%          Building\nDeploy                             \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591  ~0%          Waiting on you\nSearch v2                          \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591  ~0%          Blocked\nX                                  \u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591  ~0%          Blocked\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nDEMO OVERALL                       \u2588\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591\u2591 ~14%\n~ = estimate: no evidence linked for that track\n\nWAITING ON YOU (1)\n  Deploy                              Approve prod\n\nBLOCKED (2)\n  Search v2                           on: index quota\n                                      unblock: ops\n  X                                   on: keys\n                                      unblock: unassigned\n\nRUNNING IN PARALLEL (1)\n  API                                 agent:a                       updated just now\n\nEVIDENCE\n  API                                 commit 1\n  (3 tracks have no evidence yet; shown as ~ estimates)\n\nSIGNALS\n  git: not available\n  gh: not used (disabled by STATUS_NO_GH)\n  last report: just now; turns since: 0\n  due because: newly blocked or waiting on you: X"}
 [stderr]

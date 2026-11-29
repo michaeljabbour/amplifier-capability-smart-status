@@ -44,23 +44,24 @@ Release notes                      ████████░░ ~80%          
 WARP PORT OVERALL                  ██████░░░░ ~55%
 ~ = estimate: no evidence linked for that track
 
+WAITING ON YOU (2)
+  Warp: on your tablet                Install the debug APK on the Tablet 12 Pro, run the demo offline
+  Release notes                       Approve wording in docs/RELEASE.md
+
+BLOCKED (1)
+  Warp: IME composition               on: upstream IME bridge bug in the terminal library
+                                      unblock: upstream maintainer (issue to file)
+
 RUNNING IN PARALLEL (4)
   Warp: runs on emulator              agent:claude-main             updated just now
   Warp: keyboard (Ctrl/Esc, IME)      agent:claude-kbd              updated just now
   CI: Warp Android spike (warp-andr…  CI job                        in progress, updated 52m ago  [gh]
   worktree pw-kbd: warp-keyboard      git                           last commit just now  [git]
 
-BLOCKED (1)
-  Warp: IME composition               on: upstream IME bridge bug in the terminal library
-                                      unblock: upstream maintainer (issue to file)
-
-WAITING ON YOU (2)
-  Warp: on your tablet                Install the debug APK on the Tablet 12 Pro, run the demo offline
-  Release notes                       Approve wording in docs/RELEASE.md
-
 EVIDENCE
   Plain terminal 0.4.0                commit f0d1f70
   ...
+  (4 tracks have no evidence yet; shown as ~ estimates)
 
 SIGNALS
   git: main @ 52f38cc, 3 commit(s) since last report, 2 worktrees
@@ -94,7 +95,7 @@ something else, such as `pstatus`.
 
 | Command | What it does |
 | --- | --- |
-| `status show` | Grid, parallel, blocked, waiting on you, evidence and signals. Records a report unless `--no-mark` is passed. Bare `status` does the same. |
+| `status show` | Grid, waiting on you, blocked, parallel, evidence and signals. Records a report unless `--no-mark` is passed. Bare `status` does the same. |
 | `status init` | Create `STATUS.md` and add `.status/` to `.gitignore`. |
 | `status set TRACK ...` | Add or update a track. Flags: `--percent --state --owner --active/--inactive --blocked-by --unblocker --unblock --waiting --done-waiting --evidence (repeatable) --clear-evidence --rename --remove`. Names match exactly, then by unique prefix. |
 | `status due [-v] [--tick] [--tokens N]` | Exit 0 if a report is due, 1 if not. `-v` prints the reason on stderr. |

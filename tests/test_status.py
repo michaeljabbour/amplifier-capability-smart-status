@@ -184,7 +184,31 @@ class RenderTests(unittest.TestCase):
         self.assertIn("unblock: maintainer", out)
         self.assertIn("WAITING ON YOU (1)", out)
         self.assertIn("Install the APK", out)
-        self.assertIn("none (percent is an estimate)", out)
+        self.assertIn("(2 tracks have no evidence yet; shown as ~ estimates)", out)
+        self.assertNotIn("none (percent is an estimate)", out)
+        order = [out.index(h) for h in ("WAITING ON YOU", "BLOCKED", "RUNNING IN PARALLEL", "EVIDENCE")]
+        self.assertEqual(order, sorted(order))                  # what needs the user comes first
+
+    def test_one_track_without_evidence_is_singular(self):
+        d = doc_of('+++\n[[track]]\nname = "a"\npercent = 5\n+++\n')
+        self.assertIn("(1 track has no evidence yet", S.render_sections(d, None, None, NOW))
+
+    def test_gh_reason_is_specific(self):
+        cfg = dict(S.DEFAULT_DUE)
+        old = os.environ.pop("STATUS_NO_GH", None)
+        try:
+            self.assertEqual(S.gh_unavailable_reason(dict(cfg, gh=False), {}, None), "disabled in STATUS.md")
+            os.environ["STATUS_NO_GH"] = "1"
+            self.assertEqual(S.gh_unavailable_reason(cfg, {}, None), "disabled by STATUS_NO_GH")
+            del os.environ["STATUS_NO_GH"]
+            if S.shutil.which("gh"):
+                self.assertEqual(S.gh_unavailable_reason(cfg, {}, None), "no git repo")
+                self.assertEqual(S.gh_unavailable_reason(cfg, {}, {"has_remote": False}), "no git remote")
+                self.assertEqual(S.gh_unavailable_reason(cfg, {"gh_cache": {"at": 1}}, {"has_remote": True}),
+                                 "not signed in or unreachable")
+        finally:
+            if old is not None:
+                os.environ["STATUS_NO_GH"] = old
 
     def test_empty_doc_renders(self):
         out = S.render_board(doc_of("+++\n+++\n"), None, None, NOW)

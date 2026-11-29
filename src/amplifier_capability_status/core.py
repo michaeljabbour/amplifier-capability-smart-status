@@ -357,6 +357,23 @@ def gh_signals(root: Path, state: dict, now: float, cfg: dict, git: dict | None)
     return data
 
 
+def gh_unavailable_reason(cfg: dict, state: dict, git: dict | None) -> str:
+    """Why gh_signals returned nothing, in the order gh_signals checks."""
+    if not cfg.get("gh", True):
+        return "disabled in STATUS.md"
+    if os.environ.get("STATUS_NO_GH"):
+        return "disabled by STATUS_NO_GH"
+    if not shutil.which("gh"):
+        return "not installed"
+    if not git:
+        return "no git repo"
+    if not git.get("has_remote"):
+        return "no git remote"
+    if not (state.get("gh_cache") or {}).get("at"):
+        return "not checked (signals skipped)"
+    return "not signed in or unreachable"
+
+
 def collect(root: Path, doc: dict, state: dict, now: float, signals: bool = True):
     if not signals:
         return None, None
@@ -533,8 +550,10 @@ def render_sections(doc: dict, git, gh, now: float | None) -> str:
                 where = f"worktree {Path(wt[b['name']]).name}" if b["name"] in wt else "branch"
                 par.append(_row(f"{where}: {b['name']}", "git",
                                 f"last commit {ago(b['age'])}  [git]"))
-    out.append(f"RUNNING IN PARALLEL ({len(par)})")
-    out += par[:12] or ["  none"]
+    # What needs the user comes first, then what is stuck, then what is moving.
+    waiting = [t for t in doc["tracks"] if t["waiting_on_user"]]
+    out.append(f"WAITING ON YOU ({len(waiting)})")
+    out += [_row(t["name"], t["waiting_on_user"]) for t in waiting] or ["  nothing"]
 
     blocked = [t for t in doc["tracks"] if t["blocked_by"]]
     out += ["", f"BLOCKED ({len(blocked)})"]
@@ -544,13 +563,16 @@ def render_sections(doc: dict, git, gh, now: float | None) -> str:
     if not blocked:
         out.append("  none")
 
-    waiting = [t for t in doc["tracks"] if t["waiting_on_user"]]
-    out += ["", f"WAITING ON YOU ({len(waiting)})"]
-    out += [_row(t["name"], t["waiting_on_user"]) for t in waiting] or ["  nothing"]
+    out += ["", f"RUNNING IN PARALLEL ({len(par)})"]
+    out += par[:12] or ["  none"]
 
     out += ["", "EVIDENCE"]
-    for t in doc["tracks"]:
-        out.append(_row(t["name"], "; ".join(t["evidence"]) or "none (percent is an estimate)"))
+    proven = [t for t in doc["tracks"] if t["evidence"]]
+    out += [_row(t["name"], "; ".join(t["evidence"])) for t in proven]
+    missing = len(doc["tracks"]) - len(proven)
+    if missing:
+        out.append(f"  ({missing} track{'s have' if missing != 1 else ' has'} no evidence yet; "
+                   "shown as ~ estimates)")
     if not doc["tracks"]:
         out.append("  none")
     return "\n".join(out)
@@ -578,7 +600,7 @@ def render_signals(doc: dict, state: dict, git, gh, now: float, reasons) -> str:
             line += f"; last CI {r.get('conclusion') or '?'} {ago(now - (parse_time(r.get('updatedAt')) or now))}"
         out.append(line)
     else:
-        out.append("  gh: not used (not installed, not signed in, no remote, or disabled)")
+        out.append(f"  gh: not used ({gh_unavailable_reason(doc['due'], state, git)})")
     stale = stale_tracks(doc, now)
     if stale:
         out.append(f"  stale (no update in {doc['due']['stale_hours']}h): "

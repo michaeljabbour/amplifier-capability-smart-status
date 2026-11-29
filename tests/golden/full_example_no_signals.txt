@@ -13,29 +13,26 @@ Release notes                      ████████░░ ~80%          
 WARP PORT OVERALL                  ██████░░░░ ~55%
 ~ = estimate: no evidence linked for that track
 
-RUNNING IN PARALLEL (2)
-  Warp: runs on emulator              agent:claude-main             updated 19m ago
-  Warp: keyboard (Ctrl/Esc, IME)      agent:claude-kbd              updated 19m ago
+WAITING ON YOU (2)
+  Warp: on your tablet                Install the debug APK on the Tablet 12 Pro, run the demo offline
+  Release notes                       Approve wording in docs/RELEASE.md
 
 BLOCKED (1)
   Warp: IME composition               on: upstream IME bridge bug in the terminal library
                                       unblock: upstream maintainer (issue to file)
 
-WAITING ON YOU (2)
-  Warp: on your tablet                Install the debug APK on the Tablet 12 Pro, run the demo offline
-  Release notes                       Approve wording in docs/RELEASE.md
+RUNNING IN PARALLEL (2)
+  Warp: runs on emulator              agent:claude-main             updated 19m ago
+  Warp: keyboard (Ctrl/Esc, IME)      agent:claude-kbd              updated 19m ago
 
 EVIDENCE
   Plain terminal 0.4.0                commit f0d1f70
   Warp: compiles for Android          CI: assembleDebug green
   Warp: runs on emulator              screenshot warp-emulator.png
-  Warp: keyboard (Ctrl/Esc, IME)      none (percent is an estimate)
-  Warp: on your tablet                none (percent is an estimate)
-  Warp: IME composition               none (percent is an estimate)
-  Release notes                       none (percent is an estimate)
+  (4 tracks have no evidence yet; shown as ~ estimates)
 
 SIGNALS
   git: not available
-  gh: not used (not installed, not signed in, no remote, or disabled)
+  gh: not used (disabled by STATUS_NO_GH)
   last report: never; turns since: 0
   due because: no report yet

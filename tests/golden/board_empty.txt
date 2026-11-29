@@ -5,14 +5,14 @@ TRACK                              PROGRESS                 STATE
 OVERALL                            ░░░░░░░░░░  ~0%
 ~ = estimate: no evidence linked for that track
 
-RUNNING IN PARALLEL (0)
-  none
+WAITING ON YOU (0)
+  nothing
 
 BLOCKED (0)
   none
 
-WAITING ON YOU (0)
-  nothing
+RUNNING IN PARALLEL (0)
+  none
 
 EVIDENCE
   none

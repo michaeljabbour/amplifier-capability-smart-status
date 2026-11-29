@@ -91,24 +91,23 @@ Search v2                          ░░░░░░░░░░  ~0%          
 DEMO OVERALL                       ██░░░░░░░░ ~18%
 ~ = estimate: no evidence linked for that track
 
-RUNNING IN PARALLEL (1)
-  API                                 agent:a                       updated just now
+WAITING ON YOU (1)
+  Deploy                              Approve prod
 
 BLOCKED (1)
   Search v2                           on: index quota
                                       unblock: ops
 
-WAITING ON YOU (1)
-  Deploy                              Approve prod
+RUNNING IN PARALLEL (1)
+  API                                 agent:a                       updated just now
 
 EVIDENCE
   API                                 commit 1
-  Deploy                              none (percent is an estimate)
-  Search v2                           none (percent is an estimate)
+  (2 tracks have no evidence yet; shown as ~ estimates)
 
 SIGNALS
   git: not available
-  gh: not used (not installed, not signed in, no remote, or disabled)
+  gh: not used (disabled by STATUS_NO_GH)
   last report: never; turns since: 0
   due because: no report yet
 [stderr]
@@ -247,24 +246,23 @@ Search v2                          ░░░░░░░░░░  ~0%          
 DEMO OVERALL                       ██░░░░░░░░ ~18%
 ~ = estimate: no evidence linked for that track
 
-RUNNING IN PARALLEL (1)
-  API                                 agent:a                       updated just now
+WAITING ON YOU (1)
+  Deploy                              Approve prod
 
 BLOCKED (1)
   Search v2                           on: index quota
                                       unblock: ops
 
-WAITING ON YOU (1)
-  Deploy                              Approve prod
+RUNNING IN PARALLEL (1)
+  API                                 agent:a                       updated just now
 
 EVIDENCE
   API                                 commit 1
-  Deploy                              none (percent is an estimate)
-  Search v2                           none (percent is an estimate)
+  (2 tracks have no evidence yet; shown as ~ estimates)
 
 SIGNALS
   git: not available
-  gh: not used (not installed, not signed in, no remote, or disabled)
+  gh: not used (disabled by STATUS_NO_GH)
   last report: just now; turns since: 1; tokens since: 500
 [stderr]
 
