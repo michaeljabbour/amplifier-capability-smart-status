@@ -3,7 +3,11 @@
 Read this, then `AGENTS.md` (repo rules), `docs/PLACEMENT.md` (why it is shaped
 this way) and `docs/VALIDATION.md` (what is and is not proven).
 
-## What was done (2026-11-29, local only, nothing pushed)
+## What was done (2026-11-29)
+
+Published (public, MIT) at https://github.com/michaeljabbour/amplifier-capability-status
+after a scan for personal data: no local paths, secrets or private project names in
+the tree or history. Commit author email matches the owner's other public repos.
 
 1. **Golden output captured first** from the untouched 0.1.0 `status.py`
    (commit `db80450`): 15 deterministic cases in `tests/golden/`, driven by
@@ -34,12 +38,16 @@ this way) and `docs/VALIDATION.md` (what is and is not proven).
 
 ## Verified versus unverified
 
-Verified locally: tests, golden byte-identity, pyright, install round trip
-in a temp HOME (install → `unchanged` → verify → check → uninstall → clean).
+Verified: tests (38), golden byte-identity, pyright, and the **published
+README one-liner** run twice from GitHub in a clean HOME with macOS's Python
+3.9 first on PATH (install → `unchanged` → verify → 8/8 check → uninstall →
+clean). That run found and fixed two bugs: a rerun failed at `git clone`, and
+an old `python3` broke `status init`. The launcher now pins an absolute
+Python 3.11+.
 
-Unverified: any live Claude Code, Amplifier, Codex, OpenCode or Gemini
-session; the Amplifier `status:adapters/amplifier/module` source form; real
-`gh` PR/CI data; the installer against your real HOME. Details in `docs/VALIDATION.md`.
+Unverified: any live Claude Code, Amplifier, Codex, OpenCode, Gemini or
+Antigravity session; the Amplifier `status:adapters/amplifier/module` source
+form; real `gh` PR/CI data; the installer against your real HOME. Details in `docs/VALIDATION.md`.
 
 ## Try it with your tools
 
@@ -59,12 +67,13 @@ Claude Code without installing: `claude --plugin-dir .` (skill appears as
    record discovery, hook firing and a reported board in `docs/VALIDATION.md`.
 2. Load `behaviors/status.yaml` in Amplifier and fix the module `source:` if
    the bundle-relative form does not resolve.
-3. Publish (owner decision): create the repo, then the README one-liner works.
-4. Run the L1 benchmark in `docs/PLACEMENT.md` (trap, leave-alone, stopping,
+3. Run the L1 benchmark in `docs/PLACEMENT.md` (trap, leave-alone, stopping,
    consistency, skill-withheld control) and date it.
-5. `uninstall` leaves an empty `skills/` folder it created; tidy that.
+4. `uninstall` leaves an empty `skills/` folder it created; tidy that.
 
-## Brief for a reviewer (for example Anti Gravity)
+## Brief for a reviewer (for example Antigravity)
+
+The full brief is `docs/REVIEW-BRIEF.md`. In short:
 
 Goal: refine the UX and capabilities without breaking the contract.
 

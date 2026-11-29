@@ -48,7 +48,7 @@ PY_OK = "import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)"
 def find_python() -> str:
     """Absolute path of a Python 3.11+ to run the installed command with."""
     if sys.version_info >= (3, 11):
-        return str(Path(sys.executable).resolve())
+        return os.path.abspath(sys.executable)  # not resolved: keep a stable symlink
     seen = set()
     names = [f"python3.{m}" for m in range(20, 10, -1)] + ["python3"]
     paths = [shutil.which(n) for n in names] + ["/opt/homebrew/bin/python3", "/usr/local/bin/python3"]
@@ -58,7 +58,7 @@ def find_python() -> str:
         seen.add(c)
         try:
             if subprocess.run([c, "-c", PY_OK], capture_output=True, timeout=20).returncode == 0:
-                return str(Path(c).resolve())
+                return os.path.abspath(c)  # e.g. /opt/homebrew/bin/python3.13, not the Cellar path
         except (OSError, subprocess.TimeoutExpired):
             pass
     raise InstallError(f"status needs Python 3.11 or newer; this is {sys.version.split()[0]} and no "
