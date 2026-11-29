@@ -8,7 +8,9 @@ Public source at https://github.com/michaeljabbour/amplifier-capability-status
 
 | Check | Command | Result | Date |
 | --- | --- | --- | --- |
-| Unit tests | `python3 -m unittest discover -s tests` | 41 passed (34 core incl. golden, entry points and `set` validation, 7 install incl. Antigravity discovery, parent cleanup, and `sh`/`fish` one-liner) | 2026-11-29 |
+| Unit tests | `python3 -m unittest discover -s tests` | 60 passed (34 core incl. golden, entry points and `set` validation; 7 install incl. Antigravity discovery, parent cleanup, and `sh`/`fish` one-liner; 19 history) | 2026-11-29 |
+| History (0.3.0) | `python3 -m unittest tests.test_history` | 19 passed: only-changes records, no duplicate appends, append-only bytes, removal, malformed lines skipped, read-only project silent, replay by date/milestone, diff (moved, unblocked, newly blocked/waiting incl. new tracks, added, removed), timeline, `show --at` by milestone and date, `git show` fallback for boards older than history, milestone `--tag` and existing-tag refusal (real git), backfill idempotent with no tracked progress, finished-weeks-only counts, merged PRs via a fake `gh` runner, golden unaffected | 2026-11-29 |
+| History size budget | `test_size_budget` (8 tracks, 29 single-track reports with a 22-character state) | every line < 300 bytes; measured 70–130 bytes for a typical single-track change in a smoke run | 2026-11-29 |
 | Golden output (15 cases from 0.1.0) | `python3 tests/golden_cases.py` | all identical (golden captured from 0.1.0 `status.py` at db80450; only the JSON `version` value is masked) | 2026-11-29 |
 | Type check | `pyright` | 0 errors (was 17), pyright 1.1.410, pythonVersion 3.11 | 2026-11-29 |
 | Install round trip (temp HOME) | `tests/test_install.py` | 7 passed: install, rerun unchanged, edited file refused, foreign dest refused, Antigravity `~/.gemini/config/skills` discovery, uninstall clean (tidies created `skills/` only), one-liner tested under `sh` and `fish` (fresh, rerun unchanged, clone error surfaced) | 2026-11-29 |
@@ -27,6 +29,7 @@ Public source at https://github.com/michaeljabbour/amplifier-capability-status
 | Amplifier bundle, behavior and hook module | Unverified: not loaded in a live Amplifier session. `behaviors/status.yaml` module `source:` updated from `status:adapters/amplifier/module` to `git+https://github.com/michaeljabbour/amplifier-capability-status@main#subdirectory=adapters/amplifier/module`; live resolution not measured. |
 | Antigravity | Global skill discovery paths verified (`~/.gemini/config/skills/` and `~/.agents/skills/`; `~/.gemini/skills/` is not scanned). Live activation of the installed `status` skill: not measured. |
 | Codex, OpenCode, Gemini CLI | Unverified: through the skill folder and the AGENTS.md text only. |
+| History and time travel | Verified by unit tests in temp git repos. Not measured: backfill against a real repository's `gh pr list` output, very long histories (thousands of lines), and how agents use milestones in live sessions. |
 | git post-commit hook | Covered by one real-git unit test (commit trigger); the installed hook script itself was not exercised. |
 | PR and CI triggers | Unit tests with synthetic gh data only; never run against a real repository's gh output. |
 

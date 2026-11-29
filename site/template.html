@@ -21,7 +21,7 @@
 <div class="masthead">
   <div class="wrap">
     <a class="brand" href="#main" aria-label="status home"><span class="brand-mark" aria-hidden="true"></span><span><b>Amplifier</b><small>Capabilities for thoughtful work</small></span></a>
-    <nav class="nav" aria-label="Main navigation"><a href="#board">The board</a><a href="#when">When it reports</a><a href="#harnesses">Works with</a><a href="#record">The record</a><a class="nav-use" href="#install">Install</a></nav>
+    <nav class="nav" aria-label="Main navigation"><a href="#board">The board</a><a href="#when">When it reports</a><a href="#history">History</a><a href="#harnesses">Works with</a><a href="#record">The record</a><a class="nav-use" href="#install">Install</a></nav>
   </div>
 </div>
 </header>
@@ -62,6 +62,16 @@
       <div><h3>Amplifier</h3><p>A bundle and a hook module that inject the board when a report is due.</p></div>
       <div><h3>git and a terminal</h3><p>A post-commit hook, or <code>status watch</code> in a pane.</p></div>
     </div>
+  </section>
+
+  <section id="history" class="section" aria-labelledby="history-title">
+    <div class="section-heading"><div><p class="eyebrow">History</p><h2 id="history-title">Where were we,<br>back then?</h2></div><p>Every report is remembered in <code>status/history.jsonl</code>, committed with your code: one short line per change, about 100 bytes, never rewritten. Ask for the board on any date, commit or milestone, see what moved since, or reach back to the repository's creation from git alone.</p></div>
+    <table class="plain"><tbody>
+      <tr><th><code>status show --at Beta</code></th><td>The board as it was at a milestone, a date or a commit.</td></tr>
+      <tr><th><code>status diff Beta</code></th><td>What moved, unblocked, became blocked or waiting, was added or removed since.</td></tr>
+      <tr><th><code>status timeline</code></th><td>One progress sparkline per track, with milestones marked.</td></tr>
+      <tr><th><code>status backfill</code></th><td>First commit, tags, weekly commits and merged pull requests, always marked <em>inferred</em> and never counted as progress.</td></tr>
+    </tbody></table>
   </section>
 
   <section id="record" class="section" aria-labelledby="record-title">

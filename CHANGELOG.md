@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.0 (2026-11-29)
+
+- History: `status/history.jsonl`, committed and append-only. Reports, `status set`
+  and report-marking hooks append one compact line (only the changed fields, about
+  100 bytes) when the tracked state changed; never duplicated, never rewritten.
+- Time travel: `status show --at <date|commit|milestone>` (replays history, falls back
+  to `git show <rev>:STATUS.md`), `status log`, `status diff A [B]`, `status timeline`.
+- Milestones: `status milestone NAME [--track T] [--tag]`; `--tag` creates
+  `status/<slug>` and refuses an existing tag.
+- `status backfill`: git-only inference (first commit, tags, finished weeks' commit
+  counts, merged PRs through gh). Always marked inferred; never tracked progress.
+- The grid and every existing output are byte-identical (golden files unchanged).
+
 ## 0.2.0 (unreleased, 2026-11-29)
 
 - Placed with right-shape: a Skill over a deterministic Tool, engine None

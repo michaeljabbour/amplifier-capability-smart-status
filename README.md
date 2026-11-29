@@ -105,6 +105,12 @@ something else, such as `pstatus`.
 | `status sync` | Refresh the rendered block inside `STATUS.md`. |
 | `status hook claude-code` / `status hook json` | Hook entry points (below). |
 | `status install-hooks --harness claude-code\|git\|agents-md [--yes]` | Print exactly what it would write into this project; write it only with `--yes`. |
+| `status show --at WHEN` | The board as of a date (`YYYY-MM-DD`), a commit or a milestone. See [History](#history-and-time-travel). |
+| `status log [-n N]` | Compact timeline: one line per report, milestone or inferred event. |
+| `status diff A [B]` | What moved, unblocked, became blocked or waiting, was added or removed between two points (B defaults to now). |
+| `status timeline [-w 40]` | Per-track progress sparkline, with milestones and inferred events. |
+| `status milestone NAME [--track T] [--tag]` | Record a milestone; `--tag` also creates the lightweight git tag `status/<slug>`. |
+| `status backfill` | Infer the time before the board from git (and merged PRs through `gh`). Marked inferred, never progress. |
 
 `-C DIR` points at a project. Otherwise the nearest `STATUS.md` upward is used.
 
@@ -141,6 +147,45 @@ Without evidence a percentage is shown as `~75%`, an estimate. The overall
 figure is the plain average of the tracks and is an estimate if any track is.
 `status set` rewrites the front matter, so comments inside it are dropped.
 Edit by hand if you want to keep them.
+
+## History and time travel
+
+Every report is also remembered. `status show` (when it counts as a report),
+`status set` and the hooks append one line to `status/history.jsonl` beside
+`STATUS.md`, but only when a track's percent, state, blocked/waiting flags or
+evidence changed, so nothing is duplicated. Lines are never rewritten and each
+stores only what changed, so a typical report costs about 100 bytes. **Commit
+this file**: it is the project's memory. (`.status/` stays gitignored; it only
+holds counters and the gh cache.)
+
+```sh
+status milestone "Beta" --track API --tag   # mark a moment (and tag status/beta)
+status log                                  # what happened, when
+status show --at Beta                       # the board as it was then
+status show --at 2026-11-01                 # ... or on a date, or at a commit
+status diff Beta                            # what moved since
+status timeline                             # one sparkline per track
+status backfill                             # before the board: from git
+```
+
+`show --at` replays the history. For a point before the history began it reads
+`STATUS.md` as committed at that revision (`git show <rev>:STATUS.md`). History
+keeps percents, states and flags; who and why stay in `STATUS.md` at that commit.
+
+`status backfill` reaches back to the repository's creation using only git: the
+first commit, tags, finished weeks' commit counts and, when `gh` is available,
+merged pull requests. These records are marked `inferred` everywhere they appear
+and never become tracked progress or percentages. Rerunning adds nothing new.
+
+A line looks like this (keys are short on purpose):
+
+```json
+{"v":1,"t":1795973014,"h":"93e9747","k":"r","c":{"API":{"p":60,"e":1}}}
+```
+
+`k` is `r` report, `m` milestone or `i` inferred; `c` holds only the changed
+fields (`p` percent, `s` state, `b` blocked, `w` waiting, `e` evidence linked);
+`x` lists removed tracks.
 
 ## Triggers: when is a report due
 

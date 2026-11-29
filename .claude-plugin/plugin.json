@@ -1,5 +1,5 @@
 {
   "name": "status",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Project status board (tracks, parallel work, blockers, what waits on you) shown when a report is due. Reads STATUS.md; Python stdlib only."
 }
