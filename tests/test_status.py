@@ -365,6 +365,7 @@ class CliTests(unittest.TestCase):
         self.assertIn("TRACK", data["report"])
 
     def test_install_hooks_prints_before_writing(self):
+        self.env["HOME"] = str(self.dir / "emptyhome")  # no global skill: the project gets a copy
         self.cli("init")
         r = self.cli("install-hooks", "--harness", "claude-code")
         self.assertIn("Nothing written", r.stdout)
@@ -374,6 +375,17 @@ class CliTests(unittest.TestCase):
         settings = json.loads((self.dir / ".claude" / "settings.local.json").read_text())
         self.assertEqual(set(settings["hooks"]), {"UserPromptSubmit", "Stop"})
         self.assertTrue((self.dir / ".claude" / "skills" / "smart-status" / "SKILL.md").exists())
+
+    def test_install_hooks_skips_project_skill_when_installed_globally(self):
+        self.cli("init")
+        home = self.dir / "home"
+        (home / ".claude" / "skills" / "smart-status").mkdir(parents=True)
+        (home / ".claude" / "skills" / "smart-status" / "SKILL.md").write_text("x")
+        r = run_cli(["install-hooks", "--harness", "claude-code", "--yes"], self.dir,
+                    dict(self.env, HOME=str(home)))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue((self.dir / ".claude" / "settings.local.json").exists())
+        self.assertFalse((self.dir / ".claude" / "skills").exists())     # no duplicate skill
         self.assertIn("already installed", self.cli("install-hooks", "--harness", "claude-code").stdout)
 
     def test_set_ergonomics_and_validation(self):

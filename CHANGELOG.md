@@ -12,6 +12,8 @@
   terminal command is unchanged. Rerunning the installer removes the old `status`
   skill folders it wrote (an edited copy is kept and reported) and installs
   `smart-status`; `uninstall` removes either.
+- `install-hooks --harness claude-code` no longer copies the skill into the project
+  when it is already installed in `~/.claude/skills`, so it is not loaded twice.
 - SKILL.md: the description now says to use it whenever a project has a STATUS.md
   and the user says "status", and never to hand-draw a status table or grid
   (observed: an agent drew its own release-gate grid instead of the board). It also

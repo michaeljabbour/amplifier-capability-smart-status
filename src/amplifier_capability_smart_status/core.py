@@ -1177,10 +1177,12 @@ def plan_install(harness: str, root: Path, shared: bool = False) -> list[tuple[P
                          f"add {', '.join(added)} hooks running: {cmd}"))
         skill_src = _skill_source()
         skill_dst = root / ".claude" / "skills" / "smart-status" / "SKILL.md"
-        if skill_src is not None and not skill_dst.exists():
+        global_skill = Path(os.environ.get("HOME") or Path.home()) / ".claude" / "skills" / "smart-status"
+        if skill_src is not None and not skill_dst.exists() and not (global_skill / "SKILL.md").is_file():
+            # Only when the skill is not installed globally: two copies would load twice.
             text = skill_src.read_text(encoding="utf-8").replace(
                 "python3 <this skill's folder>/scripts/status", f'python3 "{_script()}"')
-            plan.append((skill_dst, text, "add the on-demand /status skill"))
+            plan.append((skill_dst, text, "add the on-demand /smart-status skill"))
     elif harness == "git":
         out = _run(["git", "rev-parse", "--git-path", "hooks"], root)
         if out is None:

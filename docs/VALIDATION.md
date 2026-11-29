@@ -17,6 +17,7 @@ Public source at https://github.com/michaeljabbour/amplifier-capability-smart-st
 | Installed check | `python3 scripts/capability.py check` | 7 PASS lines in a temp HOME with `~/.claude` and `~/.codex` | 2026-11-29 |
 | Verify after install | `status --version`; `status init && status show` in a temp dir | `0.2.0`; board rendered; `install-hooks --harness claude-code` from the installed copy pointed hooks and the copied skill at the installed launcher | 2026-11-29 |
 | Runs without git and gh | CLI tests with PATH emptied | covered by `CliTests` (no git, no gh on PATH) | 2026-11-29 |
+| Rename migration (0.3.0 -> 0.3.1) | the new README one-liner on the owner's real install | 6 old `status` skill folders removed, `smart-status` installed in all 6, old-name launcher updated, `check` 20 PASS / 0 FAIL; `tests/test_install.py` covers old receipts and the old launcher marker | 2026-11-29 |
 | Antigravity global skill discovery | Inspected live Antigravity session `<skills>` list and built-in `agy-customizations/SKILL.md` | Verified: Antigravity discovers global skills from `~/.gemini/config/skills/` and `~/.agents/skills/`, **not** `~/.gemini/skills/`. Installer updated to target `~/.gemini/config/skills/` when `~/.gemini/config` exists. Live invocation of the installed `status` skill inside Antigravity: verified by the Antigravity session itself on 2026-11-29 (self-reported). | 2026-11-29 |
 
 ## Verified versus unverified
