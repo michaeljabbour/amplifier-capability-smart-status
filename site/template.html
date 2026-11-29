@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A plain STATUS.md project board for any agent harness: progress per track, what runs in parallel, what is blocked and on whom, and what waits on you, shown when a report is due.">
+  <meta name="theme-color" content="#f6f4ee">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta property="og:title" content="status">
+  <meta property="og:description" content="Where are we? One board, in every agent harness.">
+  <meta property="og:type" content="website">
+  <title>status | An Amplifier capability</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/family.css">
+  <link rel="stylesheet" href="./assets/style.css">
+  <script src="./assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-top"><div class="attribution"><div class="wrap"><span>A project status board for any agent harness</span><span>Version @@VERSION@@. Stdlib Python. No daemon.</span></div></div>
+<div class="masthead">
+  <div class="wrap">
+    <a class="brand" href="#main" aria-label="status home"><span class="brand-mark" aria-hidden="true"></span><span><b>Amplifier</b><small>Capabilities for thoughtful work</small></span></a>
+    <nav class="nav" aria-label="Main navigation"><a href="#board">The board</a><a href="#when">When it reports</a><a href="#harnesses">Works with</a><a href="#record">The record</a><a class="nav-use" href="#install">Install</a></nav>
+  </div>
+</div>
+</header>
+<main id="main" class="wrap">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-grid">
+      <div><p class="eyebrow">For anyone running AI agents on real work</p><h1 id="hero-title">status</h1><p class="promise">Where are we?<br>One board, in every harness.</p></div>
+      <div class="hero-intro">
+        <p class="lede">Your agents keep one plain file, <code>STATUS.md</code>. At the moments you would ask, they show you the same board: progress per track, what is running in parallel, what is blocked and who can unblock it, and what is waiting on you.</p>
+        <p>A percentage without evidence is marked <code>~</code> as an estimate. Anything only you can do is listed, never buried in prose. It nags no one: an idle project stays quiet.</p>
+        <div class="install" id="install-hero"><div class="install-top"><span>Give this line to any AI agent</span><button type="button" class="copy-button" data-copy="install-line" data-status="install-status">Copy</button></div><pre id="install-line">@@INSTALL@@</pre><p class="note" id="install-status" role="status" aria-live="polite">Needs git and Python 3.11+. Safe to rerun: a rerun says <code>unchanged</code>.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="board" class="section" aria-labelledby="board-title">
+    <div class="section-heading"><div><p class="eyebrow">The board</p><h2 id="board-title">The same grid,<br>everywhere.</h2></div><p>This is real output, not a mockup: it is one of the golden files the tests compare byte for byte on every commit. The example is the Android terminal port the tool was first built for.</p></div>
+    <figure class="board-frame"><pre class="board" aria-label="Example status board">@@BOARD@@</pre><figcaption>From <a href="./tests/golden/full_example_signals.txt">tests/golden/full_example_signals.txt</a>, rendered by <code>status show</code> with git and gh signals.</figcaption></figure>
+  </section>
+
+  <section id="when" class="section" aria-labelledby="when-title">
+    <div class="section-heading"><div><p class="eyebrow">When it reports</p><h2 id="when-title">At the moments<br>you would ask.</h2></div><p><code>status due</code> says whether a report is due since the last one. Each trigger is configurable in <code>STATUS.md</code>, and setting one to 0 turns it off.</p></div>
+    <table class="plain"><thead><tr><th>Trigger</th><th>Default</th><th>Notes</th></tr></thead><tbody>
+      <tr><td>Time</td><td>30 minutes</td><td>Only if something happened: a turn, a commit or an edit.</td></tr>
+      <tr><td>Commits</td><td>3</td><td>Counted with git when it is present.</td></tr>
+      <tr><td>Agent turns</td><td>10</td><td>Counted by the harness hooks.</td></tr>
+      <tr><td>Tokens</td><td>100,000</td><td>When a harness passes a count.</td></tr>
+      <tr><td>Pull request opened or merged, CI finished</td><td>on</td><td>Through <code>gh</code>, read-only, when installed and signed in.</td></tr>
+      <tr><td>Newly blocked or waiting on you</td><td>on</td><td>Fires once per new blocker or request.</td></tr>
+    </tbody></table>
+  </section>
+
+  <section id="harnesses" class="section" aria-labelledby="harness-title">
+    <div class="section-heading"><div><p class="eyebrow">Works with</p><h2 id="harness-title">Any harness.<br>No lock-in.</h2></div><p>The board is a file and a command. The skill tells any agent how to keep it current; hooks add automatic triggers where a harness has them.</p></div>
+    <div class="facts">
+      <div><h3>Any agent</h3><p>The <code>status</code> skill is installed into every skill folder it finds: Claude Code, <code>~/.agents</code>, Codex, OpenCode, Gemini CLI and Antigravity. An <code>AGENTS.md</code> section covers the rest.</p></div>
+      <div><h3>Claude Code</h3><p>A plugin, or project hooks written by <code>status install-hooks --harness claude-code</code> after showing you exactly what it will write.</p></div>
+      <div><h3>Amplifier</h3><p>A bundle and a hook module that inject the board when a report is due.</p></div>
+      <div><h3>git and a terminal</h3><p>A post-commit hook, or <code>status watch</code> in a pane.</p></div>
+    </div>
+  </section>
+
+  <section id="record" class="section" aria-labelledby="record-title">
+    <div class="section-heading"><div><p class="eyebrow">The record</p><h2 id="record-title">What is proven,<br>and what is not.</h2></div><p>A deterministic tool plus a skill; no model runs inside it. The <a href="./docs/PLACEMENT.md">placement card</a> explains why, and the <a href="./docs/VALIDATION.md">validation record</a> has the dated details.</p></div>
+    <table class="plain"><tbody>
+      <tr><td><span class="verified">Verified</span></td><td>Unit tests, byte-identical golden output, type checks, and the one-line install from GitHub run twice in clean home folders under sh, zsh and fish, then check and uninstall.</td></tr>
+      <tr><td><span class="unverified">Not yet</span></td><td>A live session in Claude Code, Codex, OpenCode, Gemini CLI, Antigravity or Amplifier; triggers against real pull requests and CI; any outside user.</td></tr>
+    </tbody></table>
+    <p class="note">It will not edit your global settings, run a daemon, send anything anywhere or call a model.</p>
+  </section>
+
+  <section id="install" class="section" aria-labelledby="install-title">
+    <div class="section-heading"><div><p class="eyebrow">Install</p><h2 id="install-title">One line.<br>Then verify.</h2></div><p>Paste the line into a terminal or give it to your agent. It prints every file it writes, then the single next step.</p></div>
+    <div class="install"><div class="install-top"><span>Install or update</span><button type="button" class="copy-button" data-copy="install-line-2" data-status="install-status-2">Copy</button></div><pre id="install-line-2">@@INSTALL@@</pre><p class="note" id="install-status-2" role="status" aria-live="polite"></p></div>
+    <table class="plain"><tbody>
+      <tr><th>Verify</th><td><code>status --version</code>, then in a project: <code>status init &amp;&amp; status show</code></td></tr>
+      <tr><th>Check the install</th><td><code>python3 ~/.local/share/amplifier-capability-status/scripts/capability.py check</code></td></tr>
+      <tr><th>Uninstall</th><td><code>python3 ~/.local/share/amplifier-capability-status/scripts/capability.py uninstall</code> removes only what install wrote.</td></tr>
+    </tbody></table>
+    <div class="compact-links"><a href="./docs/INSTALL.md">Install details</a><a href="./README.md">README</a><a href="./skills/status/SKILL.md">The skill</a><a href="https://github.com/michaeljabbour/amplifier-capability-status">Source on GitHub</a></div>
+  </section>
+</main>
+<footer class="footer"><div class="wrap"><div class="footer-top"><a class="brand" href="#main"><span class="brand-mark" aria-hidden="true"></span><span><b>status</b><small>An Amplifier capability</small></span></a><nav class="nav" aria-label="Footer navigation"><a href="#board">The board</a><a href="#install">Install</a><a href="./LICENSE">License</a></nav></div><div class="footer-bottom"><span>Where are we? One board, in every harness.</span><span>Family theme adapted from Amplifier Smart Tools, MIT licensed. No tracking, no backend.</span></div></div></footer>
+</body>
+</html>

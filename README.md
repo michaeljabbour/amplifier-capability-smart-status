@@ -26,7 +26,7 @@ prints exactly what it wrote and changes no global settings.
   (removes only what install wrote)
 
 The same line updates an existing install: it pulls, then reinstalls only what changed.
-Details: [docs/INSTALL.md](docs/INSTALL.md).
+Details: [docs/INSTALL.md](docs/INSTALL.md). Site: https://michaeljabbour.github.io/amplifier-capability-status/
 
 ```text
 STATUS  Warp port  2026-11-29 09:56
