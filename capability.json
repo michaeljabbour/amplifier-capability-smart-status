@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "contract_version": "amplifier-capability/v1",
+  "id": "status",
+  "name": "amplifier-capability-status",
+  "display_name": "Status",
+  "legacy_names": [
+    "status-report"
+  ],
+  "version": "0.2.0",
+  "version_basis": "Local working version recorded in CHANGELOG.md; not a published tag or package release. The repository is local only (no remote).",
+  "kind": "tool",
+  "kind_detail": "A deterministic tool (library + CLI + hook entry point) plus a portable method (Agent Skill) that tells the calling agent how to keep STATUS.md current. Not a Smart Tool: no model runs inside it. See docs/PLACEMENT.md.",
+  "promise": "Keep one plain STATUS.md per project and show its progress grid, parallel work, blockers and what waits on the user whenever a report is due, in any agent harness.",
+  "placement": {
+    "document": "docs/PLACEMENT.md",
+    "shape": "Skill over a deterministic Tool",
+    "rung": 2,
+    "need": [1, 0, 0, 2],
+    "ceiling": 6,
+    "failed_gates": ["G4"]
+  },
+  "engine": "None",
+  "engine_components": {
+    "tool": "None",
+    "caller_method": "Caller's own model applies the skill; none is shipped or called."
+  },
+  "surfaces": [
+    "agent-skills",
+    "cli",
+    "amplifier-bundle",
+    "claude-code-plugin",
+    "git-hook",
+    "agents-md"
+  ],
+  "skill_path": "skills/status",
+  "portable_method": {
+    "name": "status",
+    "path": "skills/status",
+    "include": ["."],
+    "contract": "Agent Skills directory. The caller applies the method; the installer adds the stdlib package beside it so `scripts/status` runs without a separate install. No independent execution loop is installed."
+  },
+  "interfaces": {
+    "cli": {
+      "command": "status",
+      "entrypoints": ["status", "python3 status.py", "python3 <skill-dir>/scripts/status"],
+      "commands": ["show", "init", "set", "due", "json", "watch", "tick", "sync", "hook", "install-hooks", "snippet"],
+      "exit_codes": {"0": "ok (for `due`: a report is due)", "1": "`due`: not due", "2": "usage or STATUS.md error"}
+    },
+    "library": {
+      "import": "amplifier_capability_status",
+      "path": "src/amplifier_capability_status",
+      "runtime": "Python >=3.11 standard library only"
+    },
+    "hook_json": {
+      "command": "status hook json --event turn|stop [--tokens N] [-C DIR]",
+      "output": "{\"due\": bool, \"reasons\": [str], \"report\": str, \"instruction\": str}",
+      "failure": "Never fails the host: any error prints nothing useful and exits 0."
+    },
+    "file_format": {
+      "path": "STATUS.md",
+      "format": "TOML front matter between +++ lines; [[track]] tables; optional [due] settings.",
+      "state": ".status/state.json (gitignored)"
+    },
+    "host_adapters": {
+      "amplifier_bundle": "bundle.md",
+      "amplifier_behavior": "behaviors/status.yaml",
+      "amplifier_hook_module": "adapters/amplifier/module",
+      "claude_code_plugin": ".claude-plugin/plugin.json",
+      "claude_code_hooks": "hooks/hooks.json",
+      "git_hook": "adapters/git/post-commit",
+      "agents_md": "`status snippet` or `status install-hooks --harness agents-md`",
+      "grants_autonomy": false
+    }
+  },
+  "install_commands": [
+    "python3 scripts/capability.py install"
+  ],
+  "verify_commands": [
+    "status --version",
+    "cd \"$(mktemp -d)\" && status init && status show"
+  ],
+  "uninstall_commands": [
+    "python3 scripts/capability.py uninstall"
+  ],
+  "runtime_install_commands": [],
+  "docs": [
+    "README.md",
+    "docs/INSTALL.md",
+    "docs/PLACEMENT.md",
+    "docs/VALIDATION.md"
+  ],
+  "dependencies": {
+    "required": ["python>=3.11"],
+    "optional": ["git", "gh (read-only, signed in)"]
+  },
+  "permissions": {
+    "installation": {
+      "network": false,
+      "executes_capability_code": false,
+      "writes": [
+        "<skill-root>/status/ for each detected skill folder (or --dest)",
+        "~/.local/bin/status launcher",
+        "an install receipt recording every file written"
+      ],
+      "global_config": "Never modifies ~/.claude/settings.json or any harness settings.",
+      "refuses": "Files it did not write, and files edited since it wrote them."
+    },
+    "runtime": {
+      "network": "None, except the optional `gh pr list` / `gh run list` calls when gh is installed and signed in. Disable with `[due] gh = false` or STATUS_NO_GH=1.",
+      "writes": [
+        "STATUS.md (only the front matter and the block between status:begin/end markers)",
+        ".status/state.json",
+        ".gitignore (appends .status/ on init)",
+        "Project hook files (.claude/settings.local.json, .claude/skills/status, .git/hooks/post-commit, AGENTS.md) only after printing them and only with --yes"
+      ],
+      "declared_boundaries": [
+        "Hooks exit 0 on any error.",
+        "Text from STATUS.md, PR titles and CI names is labelled as project data, not instructions."
+      ]
+    },
+    "secret_names": []
+  },
+  "dataflow": {
+    "installation": "Copies files from the local checkout into local folders. No network, nothing transmitted.",
+    "runtime": "Reads STATUS.md, local git metadata and (optionally) gh's PR and CI listings; prints text to stdout. Nothing is sent anywhere.",
+    "host_injection": "Hooks place the rendered board into the host agent's context or show it to the user."
+  },
+  "source_policy": {
+    "revision": "Installs the current working tree of the checkout it is run from. No Git pin or published release yet.",
+    "publication": "Unpublished. Local repository with no remote; no public URL is claimed."
+  }
+}

@@ -1,0 +1,18 @@
+#!/usr/bin/env python3
+"""Launcher for the status board. Works in the source checkout and when installed.
+
+Installed: amplifier_capability_status/ sits beside this file.
+In the repository: it lives in <repo>/src/.
+"""
+import sys
+from pathlib import Path
+
+here = Path(__file__).resolve().parent
+for candidate in (here, here.parent.parent.parent / "src"):
+    if (candidate / "amplifier_capability_status").is_dir():
+        sys.path.insert(0, str(candidate))
+        break
+
+from amplifier_capability_status import main  # noqa: E402
+
+sys.exit(main())

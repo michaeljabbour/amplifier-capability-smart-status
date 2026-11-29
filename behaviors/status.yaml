@@ -1,0 +1,27 @@
+bundle:
+  name: status-behavior
+  version: 0.2.0
+  description: |
+    Wires the status skill (tool-skills) and the hooks-status module onto a host
+    bundle. On prompt:submit the hook counts a turn and, when a report is due,
+    injects the board as ephemeral context; on orchestrator:complete it shows a
+    board that is still due. Adds no context of its own otherwise.
+
+hooks:
+  - module: hooks-status
+    source: status:adapters/amplifier/module
+    config:
+      # Command that runs the status CLI. The installer puts `status` on PATH
+      # (~/.local/bin/status); otherwise use ["python3", "/abs/path/status.py"].
+      status_command: ["status"]
+      inject_on_prompt: true
+      show_on_complete: true
+
+tools:
+  - module: tool-skills
+    source: git+https://github.com/microsoft/amplifier-bundle-skills@main#subdirectory=modules/tool-skills
+    config:
+      # An @mention resolves against the bundle cache (or the local checkout), so
+      # the skill never drifts from this repo.
+      skills:
+        - "@status:skills"

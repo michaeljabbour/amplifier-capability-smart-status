@@ -1,13 +1,13 @@
 ---
-name: status-report
+name: status
 description: Show or update the project status board in STATUS.md (progress per track, what runs in parallel, what is blocked and on whom, what waits on the user, evidence). Use when the user asks for status, progress, "where are we", what is blocked or what they need to do, and at natural checkpoints such as finishing a task or after commits.
 ---
 
-# Status report
+# Status
 
 The project's status lives in `STATUS.md`: TOML between the `+++` lines, one
 `[[track]]` per piece of work. `STATUS` below means `status` if it is on PATH,
-otherwise `python3 "${CLAUDE_PLUGIN_ROOT}/status.py"`.
+otherwise `python3 <this skill's folder>/scripts/status`.
 
 1. If there is no `STATUS.md`, ask before creating one with `STATUS init`.
 2. Update the tracks your work changed, one command each:
@@ -18,6 +18,9 @@ otherwise `python3 "${CLAUDE_PLUGIN_ROOT}/status.py"`.
 3. Run `STATUS show` and paste its output verbatim in a ```text block.
 4. Below the block, in one or two sentences, say what changed since the last
    report and what you need from the user, if anything.
+
+At natural checkpoints (end of a task, after commits, before handing back),
+run `STATUS due && STATUS show`; include the board only if it printed one.
 
 Rules:
 - A percentage without evidence is shown as `~NN%` (an estimate). Do not
