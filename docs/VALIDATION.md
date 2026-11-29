@@ -8,10 +8,10 @@ Public source at https://github.com/michaeljabbour/amplifier-capability-status
 
 | Check | Command | Result | Date |
 | --- | --- | --- | --- |
-| Unit tests | `python3 -m unittest discover -s tests` | 40 passed (34 core incl. golden, entry points and `set` validation, 6 install incl. Antigravity discovery and parent cleanup) | 2026-11-29 |
+| Unit tests | `python3 -m unittest discover -s tests` | 41 passed (34 core incl. golden, entry points and `set` validation, 7 install incl. Antigravity discovery, parent cleanup, and `sh`/`fish` one-liner) | 2026-11-29 |
 | Golden output (15 cases from 0.1.0) | `python3 tests/golden_cases.py` | all identical (golden captured from 0.1.0 `status.py` at db80450; only the JSON `version` value is masked) | 2026-11-29 |
 | Type check | `pyright` | 0 errors (was 17), pyright 1.1.410, pythonVersion 3.11 | 2026-11-29 |
-| Install round trip (temp HOME) | `tests/test_install.py` | 6 passed: install, rerun unchanged, edited file refused, foreign dest refused, Antigravity `~/.gemini/config/skills` discovery, uninstall clean (tidies created `skills/` only) | 2026-11-29 |
+| Install round trip (temp HOME) | `tests/test_install.py` | 7 passed: install, rerun unchanged, edited file refused, foreign dest refused, Antigravity `~/.gemini/config/skills` discovery, uninstall clean (tidies created `skills/` only), one-liner tested under `sh` and `fish` (fresh, rerun unchanged, clone error surfaced) | 2026-11-29 |
 | Installed check | `python3 scripts/capability.py check` | 7 PASS lines in a temp HOME with `~/.claude` and `~/.codex` | 2026-11-29 |
 | Verify after install | `status --version`; `status init && status show` in a temp dir | `0.2.0`; board rendered; `install-hooks --harness claude-code` from the installed copy pointed hooks and the copied skill at the installed launcher | 2026-11-29 |
 | Runs without git and gh | CLI tests with PATH emptied | covered by `CliTests` (no git, no gh on PATH) | 2026-11-29 |

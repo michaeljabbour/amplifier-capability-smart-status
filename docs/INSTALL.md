@@ -15,7 +15,7 @@ python3 scripts/capability.py install
 From GitHub (safe to rerun; it also updates an existing install):
 
 ```sh
-DIR=~/.local/share/amplifier-capability-status; ([ -d "$DIR/.git" ] || git clone -q https://github.com/michaeljabbour/amplifier-capability-status "$DIR") && git -C "$DIR" pull -q --ff-only && python3 "$DIR/scripts/capability.py" install
+git -C ~/.local/share/amplifier-capability-status pull -q --ff-only 2>/dev/null || git clone -q https://github.com/michaeljabbour/amplifier-capability-status ~/.local/share/amplifier-capability-status && python3 ~/.local/share/amplifier-capability-status/scripts/capability.py install
 ```
 
 Run it again whenever you like. An identical rerun prints `unchanged` for

@@ -22,9 +22,9 @@
   - Installer detects Antigravity's `~/.gemini/config/skills/` folder, tidies
     installer-created empty `skills/` folders on `uninstall`, and normalizes
     `PATH` checks.
-  - Install one-liner in `README.md` and `docs/INSTALL.md` no longer swallows
-    `git clone` errors; `README.md` opens with the project promise above the
-    install block.
+  - Install one-liner in `README.md` and `docs/INSTALL.md` works in `sh`,
+    `zsh`, and `fish` and surfaces `git clone` errors (tested under `sh` and
+    `fish`); `README.md` opens with the project promise above the install block.
   - `status set` validates `--percent` (rejects non-numeric values instead of
     silently writing `0`), applies `--clear-evidence` / `--unblock` /
     `--done-waiting` before setting replacement values, rejects blank track

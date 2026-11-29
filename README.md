@@ -11,7 +11,7 @@ used when they are present and are never required.
 Needs git and Python 3.11+. One line, safe to rerun (a rerun reports "unchanged"):
 
 ```sh
-DIR=~/.local/share/amplifier-capability-status; ([ -d "$DIR/.git" ] || git clone -q https://github.com/michaeljabbour/amplifier-capability-status "$DIR") && git -C "$DIR" pull -q --ff-only && python3 "$DIR/scripts/capability.py" install
+git -C ~/.local/share/amplifier-capability-status pull -q --ff-only 2>/dev/null || git clone -q https://github.com/michaeljabbour/amplifier-capability-status ~/.local/share/amplifier-capability-status && python3 ~/.local/share/amplifier-capability-status/scripts/capability.py install
 ```
 
 From an existing checkout: `python3 scripts/capability.py install`. It copies

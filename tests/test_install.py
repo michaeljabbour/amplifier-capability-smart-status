@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -140,6 +141,47 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertTrue(ag_skills.is_dir())  # existed before install: kept
         self.assertFalse((self.home / ".gemini" / "skills").exists())  # created by install: tidied
+
+    @unittest.skipUnless(shutil.which("git"), "git not installed")
+    def test_one_liner_shell_logic_sh_and_fish(self):
+        repo_url = "https://github.com/michaeljabbour/amplifier-capability-status"
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        install_doc = (ROOT / "docs" / "INSTALL.md").read_text(encoding="utf-8")
+        line = next(l.strip() for l in readme.splitlines()
+                    if repo_url in l and "scripts/capability.py install" in l)
+        self.assertIn(line, install_doc)
+
+        shells = [("sh", shutil.which("sh"))]
+        if shutil.which("fish"):
+            shells.append(("fish", shutil.which("fish")))
+        for name, exe in shells:
+            assert exe is not None
+            with self.subTest(shell=name), tempfile.TemporaryDirectory() as tmp:
+                home = Path(tmp).resolve()
+                (home / ".claude").mkdir()
+                env = dict(os.environ, HOME=str(home),
+                           PATH=str(home / ".local" / "bin") + os.pathsep + os.environ.get("PATH", ""))
+                cmd = line.replace(repo_url, str(ROOT))
+                # Fresh install
+                r1 = subprocess.run([exe, "-c", cmd], capture_output=True, text=True, env=env,
+                                    stdin=subprocess.DEVNULL)
+                self.assertEqual(r1.returncode, 0, f"{name} fresh: {r1.stderr}\n{r1.stdout}")
+                self.assertIn("installed:", r1.stdout)
+                # Rerun is idempotent and reports unchanged
+                r2 = subprocess.run([exe, "-c", cmd], capture_output=True, text=True, env=env,
+                                    stdin=subprocess.DEVNULL)
+                self.assertEqual(r2.returncode, 0, f"{name} rerun: {r2.stderr}\n{r2.stdout}")
+                self.assertIn("unchanged:", r2.stdout)
+                self.assertNotIn("wrote", r2.stdout)
+                # Clone failure surfaces stderr and does not run installer
+                bad_home = home / "bad"
+                bad_home.mkdir()
+                bad_cmd = line.replace(repo_url, str(home / "nonexistent-repo"))
+                r3 = subprocess.run([exe, "-c", bad_cmd], capture_output=True, text=True,
+                                    env=dict(env, HOME=str(bad_home)), stdin=subprocess.DEVNULL)
+                self.assertNotEqual(r3.returncode, 0, f"{name} bad clone unexpectedly passed")
+                self.assertTrue(r3.stderr.strip(), f"{name} bad clone swallowed stderr")
+                self.assertNotIn("installed:", r3.stdout)
 
 
 if __name__ == "__main__":
