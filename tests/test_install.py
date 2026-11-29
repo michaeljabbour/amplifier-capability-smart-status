@@ -23,7 +23,7 @@ class InstallTests(unittest.TestCase):
         self.bin = self.home / ".local" / "bin"
         self.env = dict(os.environ, HOME=str(self.home),
                         PATH=str(self.bin) + os.pathsep + os.environ.get("PATH", ""))
-        self.target = self.home / ".claude" / "skills" / "status"
+        self.target = self.home / ".claude" / "skills" / "smart-status"
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -91,8 +91,25 @@ class InstallTests(unittest.TestCase):
                 self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("PY OVERALL", r.stdout)
 
+    def test_migrates_the_old_status_skill_name(self):
+        """0.3.0 and earlier installed the skill as `status`, which collides with /status."""
+        self.assertEqual(self.run_installer("install").returncode, 0)
+        old = self.target.parent / "status"
+        self.target.rename(old)                       # what a pre-0.3.1 install looks like
+        r = self.run_installer("install")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn(f"removed old {old}", r.stdout)
+        self.assertFalse(old.exists())
+        self.assertTrue((self.target / "SKILL.md").is_file())
+        self.assertIn("unchanged", self.run_installer("install").stdout)  # migration is one-time
+        self.target.rename(old)                       # an edited old copy is kept, never deleted
+        (old / "SKILL.md").write_text("edited")
+        r = self.run_installer("install")
+        self.assertIn(f"kept old {old}", r.stdout)
+        self.assertTrue((old / "SKILL.md").is_file())
+
     def test_refuses_foreign_destination_and_launcher(self):
-        foreign = self.home / "skills" / "status"
+        foreign = self.home / "skills" / "smart-status"
         foreign.mkdir(parents=True)
         (foreign / "SKILL.md").write_text("someone else's skill\n")
         r = self.run_installer("install", "--dest", str(self.home / "skills"), "--no-bin")
@@ -115,11 +132,11 @@ class InstallTests(unittest.TestCase):
         dest = self.home / "elsewhere"
         r = self.run_installer("plan", "--dest", str(dest), "--no-bin")
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn(f"would install: {dest / 'status'}", r.stdout)
+        self.assertIn(f"would install: {dest / 'smart-status'}", r.stdout)
         self.assertFalse(dest.exists())
         r = self.run_installer("install", "--dest", str(dest), "--no-bin")
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertTrue((dest / "status" / RECEIPT).is_file())
+        self.assertTrue((dest / "smart-status" / RECEIPT).is_file())
         self.assertFalse((self.home / ".claude" / "skills").exists())
         self.assertFalse(self.bin.exists())
 
@@ -127,7 +144,7 @@ class InstallTests(unittest.TestCase):
         (self.home / ".claude").rmdir()
         r = self.run_installer("install", "--no-bin")
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertTrue((self.home / ".agents" / "skills" / "status" / "SKILL.md").is_file())
+        self.assertTrue((self.home / ".agents" / "skills" / "smart-status" / "SKILL.md").is_file())
 
     def test_antigravity_discovery_and_preserves_existing_skills_dir(self):
         (self.home / ".claude").rmdir()
@@ -135,8 +152,8 @@ class InstallTests(unittest.TestCase):
         ag_skills.mkdir(parents=True)
         r = self.run_installer("install", "--no-bin")
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertTrue((ag_skills / "status" / "SKILL.md").is_file())
-        self.assertTrue((self.home / ".gemini" / "skills" / "status" / "SKILL.md").is_file())
+        self.assertTrue((ag_skills / "smart-status" / "SKILL.md").is_file())
+        self.assertTrue((self.home / ".gemini" / "skills" / "smart-status" / "SKILL.md").is_file())
         r = self.run_installer("uninstall", "--no-bin")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertTrue(ag_skills.is_dir())  # existed before install: kept

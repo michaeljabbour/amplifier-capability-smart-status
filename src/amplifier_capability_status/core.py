@@ -30,7 +30,7 @@ try:
 except ModuleNotFoundError:  # Python < 3.11
     tomllib = None
 
-VERSION = "0.3.0"
+VERSION = "0.3.1"
 STATUS_FILE = "STATUS.md"
 STATE_DIR = ".status"
 STATE_FILE = "state.json"
@@ -1142,8 +1142,8 @@ def _script() -> Path:
 
 
 def _skill_source() -> Path | None:
-    """SKILL.md in a checkout (skills/status/) or in an installed skill folder."""
-    for cand in (PACKAGE_DIR.parent.parent / "skills" / "status" / "SKILL.md",
+    """SKILL.md in a checkout (skills/smart-status/) or in an installed skill folder."""
+    for cand in (PACKAGE_DIR.parent.parent / "skills" / "smart-status" / "SKILL.md",
                  PACKAGE_DIR.parent.parent / "SKILL.md"):
         if cand.is_file():
             return cand
@@ -1176,7 +1176,7 @@ def plan_install(harness: str, root: Path, shared: bool = False) -> list[tuple[P
             plan.append((settings, json.dumps(data, indent=2) + "\n",
                          f"add {', '.join(added)} hooks running: {cmd}"))
         skill_src = _skill_source()
-        skill_dst = root / ".claude" / "skills" / "status" / "SKILL.md"
+        skill_dst = root / ".claude" / "skills" / "smart-status" / "SKILL.md"
         if skill_src is not None and not skill_dst.exists():
             text = skill_src.read_text(encoding="utf-8").replace(
                 "python3 <this skill's folder>/scripts/status", f'python3 "{_script()}"')

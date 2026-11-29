@@ -66,7 +66,7 @@ suggestion feature is built and measured against the L1 fixtures above.
 
 - `kind`: tool plus portable method (skill). Engine `None`.
 - The library stays stdlib-only; the CLI is a thin wrapper over it.
-- The skill (`skills/status/SKILL.md`) tells any agent how to keep STATUS.md
+- The skill (`skills/smart-status/SKILL.md`) tells any agent how to keep STATUS.md
   current and when to show the board.
 - Host adapters (Claude Code plugin/hooks, Amplifier bundle and hook module,
   git hook, AGENTS.md snippet) are distribution, not new promises.

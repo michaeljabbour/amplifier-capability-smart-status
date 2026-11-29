@@ -373,7 +373,7 @@ class CliTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         settings = json.loads((self.dir / ".claude" / "settings.local.json").read_text())
         self.assertEqual(set(settings["hooks"]), {"UserPromptSubmit", "Stop"})
-        self.assertTrue((self.dir / ".claude" / "skills" / "status" / "SKILL.md").exists())
+        self.assertTrue((self.dir / ".claude" / "skills" / "smart-status" / "SKILL.md").exists())
         self.assertIn("already installed", self.cli("install-hooks", "--harness", "claude-code").stdout)
 
     def test_set_ergonomics_and_validation(self):

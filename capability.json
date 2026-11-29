@@ -7,7 +7,7 @@
   "legacy_names": [
     "status-report"
   ],
-  "version": "0.3.0",
+  "version": "0.3.1",
   "version_basis": "Version recorded in CHANGELOG.md and the package; not a tagged release. Public source on GitHub; installs pin nothing beyond the checked-out revision, which the receipt records.",
   "kind": "tool",
   "kind_detail": "A deterministic tool (library + CLI + hook entry point) plus a portable method (Agent Skill) that tells the calling agent how to keep STATUS.md current. Not a Smart Tool: no model runs inside it. See docs/PLACEMENT.md.",
@@ -40,10 +40,10 @@
     "git-hook",
     "agents-md"
   ],
-  "skill_path": "skills/status",
+  "skill_path": "skills/smart-status",
   "portable_method": {
-    "name": "status",
-    "path": "skills/status",
+    "name": "smart-status",
+    "path": "skills/smart-status",
     "include": [
       "."
     ],
@@ -146,7 +146,7 @@
         "STATUS.md (only the front matter and the block between status:begin/end markers)",
         ".status/state.json",
         ".gitignore (appends .status/ on init)",
-        "Project hook files (.claude/settings.local.json, .claude/skills/status, .git/hooks/post-commit, AGENTS.md) only after printing them and only with --yes"
+        "Project hook files (.claude/settings.local.json, .claude/skills/smart-status, .git/hooks/post-commit, AGENTS.md) only after printing them and only with --yes"
       ],
       "declared_boundaries": [
         "Hooks exit 0 on any error.",

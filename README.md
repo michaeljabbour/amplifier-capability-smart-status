@@ -15,7 +15,7 @@ git -C ~/.local/share/amplifier-capability-status pull -q --ff-only 2>/dev/null 
 ```
 
 From an existing checkout: `python3 scripts/capability.py install`. It copies
-the `status` skill (`skills/status/`, with its stdlib package) into every
+the `smart-status` skill (`skills/smart-status/`, with its stdlib package) into every
 detected skill folder (`~/.claude/skills`, `~/.agents/skills`, Codex, OpenCode,
 Antigravity `~/.gemini/config/skills` and Gemini CLI `~/.gemini/skills` when
 present; `--dest DIR` overrides), writes a `status` launcher to `~/.local/bin`,
@@ -258,19 +258,19 @@ The board can be shown in two ways:
 Options:
 
 1. **Plugin:** this repo is a plugin (`.claude-plugin/plugin.json`,
-   `hooks/hooks.json`, `skills/status/SKILL.md`). Try it with
+   `hooks/hooks.json`, `skills/smart-status/SKILL.md`). Try it with
    `claude --plugin-dir /path/to/amplifier-capability-status`.
 2. **Project hooks:** `status install-hooks --harness claude-code` prints the
    change. Add `--yes` to write it. It merges two hooks into
    `.claude/settings.local.json` (`--shared` writes `.claude/settings.json`
-   instead) and copies the skill into `.claude/skills/status/`. It
+   instead) and copies the skill into `.claude/skills/smart-status/`. It
    writes nothing outside the project's `.claude/`.
 3. **By hand:** copy
    [adapters/claude-code/settings.example.json](adapters/claude-code/settings.example.json).
    The optional `PostToolUse` entry (matcher `Bash`) also surfaces a due board
    as `additionalContext` right after a commit.
 
-The skill (`/status`, from `skills/status/`) is for on-demand use: "where are we?"
+The skill (`/smart-status`, from `skills/smart-status/`) is for on-demand use: "where are we?"
 
 ### Amplifier
 

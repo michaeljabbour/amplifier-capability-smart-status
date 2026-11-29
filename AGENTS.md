@@ -15,7 +15,7 @@ cd "$(mktemp -d)" && status init && status show
 python3 scripts/capability.py uninstall
 ```
 
-The installer copies `skills/status/` (with the stdlib package) into each
+The installer copies `skills/smart-status/` (with the stdlib package) into each
 detected skill folder (`~/.claude/skills`, `~/.agents/skills`, and the Codex,
 OpenCode and Gemini equivalents when they exist; `--dest` overrides), writes a
 `status` launcher to `~/.local/bin`, and prints every path it wrote. See
@@ -29,7 +29,7 @@ OpenCode and Gemini equivalents when they exist; `--dest` overrides), writes a
 - Runtime is Python 3.11+ standard library only. git and gh stay optional, and
   every code path must work without them.
 - The library (`src/amplifier_capability_status/`) holds all logic. `status.py`
-  and `skills/status/scripts/status` are thin wrappers with no domain logic.
+  and `skills/smart-status/scripts/status` are thin wrappers with no domain logic.
 - The rendered output is a contract. `python3 tests/golden_cases.py` must print
   `golden: all identical`. Never regenerate `tests/golden/` (`--write`) without
   the owner's explicit approval of the output change.

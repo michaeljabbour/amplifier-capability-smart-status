@@ -1,5 +1,5 @@
 {
-  "include": ["src", "status.py", "scripts", "tests", "skills/status/scripts"],
+  "include": ["src", "status.py", "scripts", "tests", "skills/smart-status/scripts"],
   "exclude": ["adapters/amplifier/module", "**/__pycache__"],
   "extraPaths": ["src", "tests"],
   "pythonVersion": "3.11"

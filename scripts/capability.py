@@ -29,7 +29,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CAPABILITY_ID = "amplifier-capability-status"
-SKILL_NAME = "status"
+SKILL_NAME = "smart-status"
+LEGACY_SKILL_NAMES = ("status",)  # before 0.3.1; collided with Claude Code's built-in /status
 RECEIPT = ".capability-receipt.json"
 MARKER = "# amplifier-capability-status launcher (written by scripts/capability.py)"
 SKIP = {"__pycache__", ".DS_Store", RECEIPT}
@@ -137,6 +138,14 @@ def installed(args) -> list[Path]:
     roots = [Path(d).expanduser().resolve() for d in args.dest] if args.dest else \
         [skills for _, skills in candidates()]
     return [r / SKILL_NAME for r in roots if (r / SKILL_NAME / RECEIPT).is_file()]
+
+
+def legacy_installed(args) -> list[Path]:
+    """Our installs under a former skill name (owned: the receipt carries our id)."""
+    roots = [Path(d).expanduser().resolve() for d in args.dest] if args.dest else \
+        [skills for _, skills in candidates()]
+    return [r / n for r in roots for n in LEGACY_SKILL_NAMES
+            if (read_receipt(r / n) or {}).get("id") == CAPABILITY_ID]
 
 
 def bin_path(args) -> Path:
@@ -266,9 +275,20 @@ def cmd_install(args, dry_run: bool = False) -> int:
     if launcher is not None and launcher_action is not None:
         print(f"{_verb(launcher_action, dry_run)}: launcher {launcher} -> "
               f"{targets[0] / 'scripts' / 'status'}")
+    legacy = legacy_installed(args)
+    for old in legacy:
+        edited = edited_files(old, read_receipt(old) or {})
+        if edited:
+            print(f"kept old {old} (renamed to {SKILL_NAME}; it has edited files: {', '.join(edited)}; "
+                  "remove it yourself)")
+        else:
+            print(f"{'would remove' if dry_run else 'removed'} old {old} (the skill is now {SKILL_NAME})")
     if dry_run:
         print("Nothing written (plan only).")
         return 0
+    for old in legacy:
+        if not edited_files(old, read_receipt(old) or {}):
+            remove_target(old, quiet=True)
     for t, action, _ in plans:
         if action == "unchanged":
             continue
@@ -292,8 +312,35 @@ def cmd_install(args, dry_run: bool = False) -> int:
     return 0
 
 
+def remove_target(t: Path, quiet: bool = False) -> None:
+    """Remove the receipt-owned files of one install, then empty folders it created."""
+    say = (lambda msg: None) if quiet else print
+    receipt = read_receipt(t) or {}
+    for cache in [p for p in t.rglob("__pycache__") if p.is_dir()]:
+        shutil.rmtree(cache, ignore_errors=True)  # bytecode from running the installed copy
+    for rel in receipt.get("files") or {}:
+        p = t / rel
+        if p.is_file():
+            p.unlink()
+            say(f"removed {p}")
+        _prune(p, t)
+    (t / RECEIPT).unlink(missing_ok=True)
+    say(f"removed {t / RECEIPT}")
+    try:
+        t.rmdir()
+        say(f"removed {t}")
+        if receipt.get("created_parent"):
+            try:
+                t.parent.rmdir()
+                say(f"removed {t.parent}")
+            except OSError:
+                pass
+    except OSError:
+        print(f"kept {t} (it holds files this installer did not write)")
+
+
 def cmd_uninstall(args) -> int:
-    targets = installed(args)
+    targets = installed(args) + legacy_installed(args)
     launcher = None if args.no_bin else bin_path(args)
     ours = launcher is not None and launcher.is_file() and MARKER in launcher.read_text(errors="replace")
     if not targets and not ours:
@@ -311,28 +358,7 @@ def cmd_uninstall(args) -> int:
         print("Nothing removed.", file=sys.stderr)
         return 1
     for t in targets:
-        receipt = read_receipt(t) or {}
-        for cache in [p for p in t.rglob("__pycache__") if p.is_dir()]:
-            shutil.rmtree(cache, ignore_errors=True)  # bytecode from running the installed copy
-        for rel in receipt.get("files") or {}:
-            p = t / rel
-            if p.is_file():
-                p.unlink()
-                print(f"removed {p}")
-            _prune(p, t)
-        (t / RECEIPT).unlink(missing_ok=True)
-        print(f"removed {t / RECEIPT}")
-        try:
-            t.rmdir()
-            print(f"removed {t}")
-            if receipt.get("created_parent"):
-                try:
-                    t.parent.rmdir()
-                    print(f"removed {t.parent}")
-                except OSError:
-                    pass
-        except OSError:
-            print(f"kept {t} (it holds files this installer did not write)")
+        remove_target(t)
     if ours and launcher is not None:
         launcher.unlink()
         print(f"removed {launcher}")

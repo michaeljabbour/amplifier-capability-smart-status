@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.1 (2026-11-29)
+
+- The skill is renamed `status` -> `smart-status` (owner's choice): Claude Code has a
+  built-in `/status` command, so `/status` never reached the skill. The `status`
+  terminal command is unchanged. Rerunning the installer removes the old `status`
+  skill folders it wrote (an edited copy is kept and reported) and installs
+  `smart-status`; `uninstall` removes either.
+- SKILL.md: the description now says to use it whenever a project has a STATUS.md
+  and the user says "status", and never to hand-draw a status table or grid
+  (observed: an agent drew its own release-gate grid instead of the board). It also
+  tells the agent to mention `install-hooks` once where no hooks are installed.
+
 ## 0.3.0 (2026-11-29)
 
 - History: `status/history.jsonl`, committed and append-only. Reports, `status set`

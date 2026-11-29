@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SITE, OUT = ROOT / "site", ROOT / "_site"
 COPY = ["README.md", "LICENSE", "docs/INSTALL.md", "docs/VALIDATION.md", "docs/PLACEMENT.md",
-        "skills/status/SKILL.md", "tests/golden/full_example_signals.txt"]
+        "skills/smart-status/SKILL.md", "tests/golden/full_example_signals.txt"]
 ASSETS = {"theme/style.css": "family.css", "style.css": "style.css", "site.js": "site.js",
           "assets/favicon.svg": "favicon.svg", "theme/LICENSE": "THEME-LICENSE"}
 

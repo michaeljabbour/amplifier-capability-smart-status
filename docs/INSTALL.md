@@ -45,15 +45,15 @@ folder already exists:
 
 | Harness folder | Skill folder |
 | --- | --- |
-| `~/.claude` | `~/.claude/skills/status/` |
-| `~/.agents` | `~/.agents/skills/status/` |
-| `~/.codex` | `~/.codex/skills/status/` |
-| `~/.config/opencode` | `~/.config/opencode/skills/status/` |
-| `~/.opencode` | `~/.opencode/skills/status/` |
-| `~/.gemini/config` | `~/.gemini/config/skills/status/` |
-| `~/.gemini` | `~/.gemini/skills/status/` |
+| `~/.claude` | `~/.claude/skills/smart-status/` |
+| `~/.agents` | `~/.agents/skills/smart-status/` |
+| `~/.codex` | `~/.codex/skills/smart-status/` |
+| `~/.config/opencode` | `~/.config/opencode/skills/smart-status/` |
+| `~/.opencode` | `~/.opencode/skills/smart-status/` |
+| `~/.gemini/config` | `~/.gemini/config/skills/smart-status/` |
+| `~/.gemini` | `~/.gemini/skills/smart-status/` |
 
-When none exists, `~/.agents/skills/status/` is used. Each skill folder gets:
+When none exists, `~/.agents/skills/smart-status/` is used. Each skill folder gets:
 
 ```
 status/
