@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import math
 import os
 import re
 import shutil
@@ -766,6 +767,17 @@ def find_track(doc: dict, name: str) -> dict | None:
     return hits[0] if hits else None
 
 
+def _parse_percent_arg(v: str) -> int:
+    s = v.strip().rstrip("%").lstrip("~").strip()
+    try:
+        val = float(s)
+    except ValueError:
+        raise StatusError(f"invalid --percent {v!r} (expected a number from 0 to 100)") from None
+    if not math.isfinite(val):
+        raise StatusError(f"invalid --percent {v!r} (expected a number from 0 to 100)")
+    return max(0, min(100, int(round(val))))
+
+
 def cmd_set(args) -> int:
     root = _root(args)
     path = root / STATUS_FILE
@@ -779,28 +791,34 @@ def cmd_set(args) -> int:
         print(f"removed {t['name']}")
         return 0
     if t is None:
-        t = normalize_track({"name": args.track})
+        name = _text(args.track)
+        if not name:
+            raise StatusError("track name cannot be empty")
+        t = normalize_track({"name": name})
         doc["tracks"].append(t)
         print(f"added track {t['name']}")
     if args.percent is not None:
-        t["percent"] = _pct(args.percent)
+        t["percent"] = _parse_percent_arg(args.percent)
+    if args.unblock:
+        t["blocked_by"] = t["unblocker"] = ""
+    if args.done_waiting:
+        t["waiting_on_user"] = ""
     for flag, key in (("state", "state"), ("owner", "owner"), ("blocked_by", "blocked_by"),
                       ("unblocker", "unblocker"), ("waiting", "waiting_on_user")):
         v = getattr(args, flag)
         if v is not None:
             t[key] = _text(v)
-    if args.unblock:
-        t["blocked_by"] = t["unblocker"] = ""
-    if args.done_waiting:
-        t["waiting_on_user"] = ""
     if args.active is not None:
         t["active"] = args.active
-    if args.evidence:
-        t["evidence"] = t["evidence"] + [_text(e) for e in args.evidence if _text(e) not in t["evidence"]]
     if args.clear_evidence:
         t["evidence"] = []
-    if args.rename:
-        t["name"] = _text(args.rename)
+    if args.evidence:
+        t["evidence"] = t["evidence"] + [_text(e) for e in args.evidence if _text(e) not in t["evidence"]]
+    if args.rename is not None:
+        new_name = _text(args.rename)
+        if not new_name:
+            raise StatusError("track name cannot be empty")
+        t["name"] = new_name
     t["updated_at"] = iso(now_ts())
     write_status(path, doc, body)
     print(render_grid(doc))
@@ -1028,9 +1046,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("set", help="add or update a track")
     s.add_argument("track")
-    s.add_argument("--percent")
-    s.add_argument("--state")
-    s.add_argument("--owner", help="agent:<name>, person:<name>, ci:<job>")
+    s.add_argument("-p", "--percent")
+    s.add_argument("-s", "--state")
+    s.add_argument("-o", "--owner", help="agent:<name>, person:<name>, ci:<job>")
     s.add_argument("--active", dest="active", action="store_true", default=None, help="running now")
     s.add_argument("--inactive", dest="active", action="store_false")
     s.add_argument("--blocked-by", dest="blocked_by")
@@ -1038,7 +1056,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--unblock", action="store_true", help="clear blocked_by and unblocker")
     s.add_argument("--waiting", help="what the user needs to do")
     s.add_argument("--done-waiting", action="store_true", help="clear waiting_on_user")
-    s.add_argument("--evidence", action="append", help="commit, CI run, file or screenshot (repeatable)")
+    s.add_argument("-e", "--evidence", action="append", help="commit, CI run, file or screenshot (repeatable)")
     s.add_argument("--clear-evidence", action="store_true")
     s.add_argument("--rename")
     s.add_argument("--remove", action="store_true")

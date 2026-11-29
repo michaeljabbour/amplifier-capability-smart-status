@@ -352,6 +352,30 @@ class CliTests(unittest.TestCase):
         self.assertTrue((self.dir / ".claude" / "skills" / "status" / "SKILL.md").exists())
         self.assertIn("already installed", self.cli("install-hooks", "--harness", "claude-code").stdout)
 
+    def test_set_ergonomics_and_validation(self):
+        self.cli("init", "--title", "Demo")
+        r = self.cli("set", "API", "-p", "40", "-s", "Building", "-o", "agent:a", "-e", "commit 1")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        # Invalid --percent errors instead of silently overwriting with 0
+        bad = self.cli("set", "API", "--percent", "fifty")
+        self.assertEqual(bad.returncode, 2)
+        self.assertIn("invalid --percent", bad.stderr)
+        # --clear-evidence before --evidence replaces instead of wiping the new value
+        r = self.cli("set", "API", "--clear-evidence", "--evidence", "commit 2")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        # --unblock before --blocked-by replaces blocker cleanly
+        self.cli("set", "API", "--blocked-by", "old", "--unblocker", "ops")
+        self.cli("set", "API", "--unblock", "--blocked-by", "new")
+        # Blank track names and blank --rename are rejected
+        self.assertEqual(self.cli("set", "   ").returncode, 2)
+        self.assertEqual(self.cli("set", "API", "--rename", "  ").returncode, 2)
+        doc, _ = S.load(self.dir)
+        api = next(t for t in doc["tracks"] if t["name"] == "API")
+        self.assertEqual(api["percent"], 40)
+        self.assertEqual(api["evidence"], ["commit 2"])
+        self.assertEqual(api["blocked_by"], "new")
+        self.assertEqual(api["unblocker"], "")
+
 
 class GitTests(unittest.TestCase):
     @unittest.skipUnless(S.shutil.which("git"), "git not installed")
