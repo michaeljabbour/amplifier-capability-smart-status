@@ -17,7 +17,7 @@ Public source at https://github.com/michaeljabbour/amplifier-capability-status
 | Installed check | `python3 scripts/capability.py check` | 7 PASS lines in a temp HOME with `~/.claude` and `~/.codex` | 2026-11-29 |
 | Verify after install | `status --version`; `status init && status show` in a temp dir | `0.2.0`; board rendered; `install-hooks --harness claude-code` from the installed copy pointed hooks and the copied skill at the installed launcher | 2026-11-29 |
 | Runs without git and gh | CLI tests with PATH emptied | covered by `CliTests` (no git, no gh on PATH) | 2026-11-29 |
-| Antigravity global skill discovery | Inspected live Antigravity session `<skills>` list and built-in `agy-customizations/SKILL.md` | Verified: Antigravity discovers global skills from `~/.gemini/config/skills/` and `~/.agents/skills/`, **not** `~/.gemini/skills/`. Installer updated to target `~/.gemini/config/skills/` when `~/.gemini/config` exists. Live invocation of the installed `status` skill inside Antigravity: not measured. | 2026-11-29 |
+| Antigravity global skill discovery | Inspected live Antigravity session `<skills>` list and built-in `agy-customizations/SKILL.md` | Verified: Antigravity discovers global skills from `~/.gemini/config/skills/` and `~/.agents/skills/`, **not** `~/.gemini/skills/`. Installer updated to target `~/.gemini/config/skills/` when `~/.gemini/config` exists. Live invocation of the installed `status` skill inside Antigravity: verified by the Antigravity session itself on 2026-11-29 (self-reported). | 2026-11-29 |
 
 ## Verified versus unverified
 
@@ -25,10 +25,12 @@ Public source at https://github.com/michaeljabbour/amplifier-capability-status
 | --- | --- |
 | CLI and library | Verified by unit, golden and CLI tests; `python3 -m amplifier_capability_status` and `status.py` both work. |
 | Installer (install / rerun unchanged / check / uninstall) | Verified by hand: install, rerun `unchanged`, verify, check, uninstall then `nothing to uninstall`, no files left in the temp HOME. Not yet run against the real HOME. |
-| Claude Code plugin and hooks | Unverified in a live session; hook output covered by unit and golden tests only. |
+| Claude Code | Verified 2026-11-29: the installed skill was discovered in a live session, and `claude -p` in a fresh fictional project answered "where are we?" by printing the board unprompted. Hooks (`install-hooks`) not exercised live. |
 | Amplifier bundle, behavior and hook module | Unverified: not loaded in a live Amplifier session. `behaviors/status.yaml` module `source:` updated from `status:adapters/amplifier/module` to `git+https://github.com/michaeljabbour/amplifier-capability-status@main#subdirectory=adapters/amplifier/module`; live resolution not measured. |
-| Antigravity | Global skill discovery paths verified (`~/.gemini/config/skills/` and `~/.agents/skills/`; `~/.gemini/skills/` is not scanned). Live activation of the installed `status` skill: not measured. |
-| Codex, OpenCode, Gemini CLI | Unverified: through the skill folder and the AGENTS.md text only. |
+| Antigravity | Global skill discovery paths verified (`~/.gemini/config/skills/` and `~/.agents/skills/`; `~/.gemini/skills/` is not scanned). Live activation: self-reported by the Antigravity session on 2026-11-29. |
+| Codex, OpenCode | Verified 2026-11-29: `codex exec` and `opencode run` in a fresh fictional project printed the board for "where are we?" without being told about the skill. |
+| Gemini CLI | Not measured: the run stopped at authentication (the account needs `GOOGLE_CLOUD_PROJECT`), before the skill could be used. |
+| Amplifier (default bundle) | Not measured: `amplifier run --mode single` produced no answer within 7 minutes. The bundle and hook module have not been loaded live. |
 | History and time travel | Verified by unit tests in temp git repos. Not measured: backfill against a real repository's `gh pr list` output, very long histories (thousands of lines), and how agents use milestones in live sessions. |
 | git post-commit hook | Covered by one real-git unit test (commit trigger); the installed hook script itself was not exercised. |
 | PR and CI triggers | Unit tests with synthetic gh data only; never run against a real repository's gh output. |

@@ -11,9 +11,15 @@
   `status/<slug>` and refuses an existing tag.
 - `status backfill`: git-only inference (first commit, tags, finished weeks' commit
   counts, merged PRs through gh). Always marked inferred; never tracked progress.
-- The grid and every existing output are byte-identical (golden files unchanged).
+- Board sections, approved by the owner 2026-11-29 (proposals A-C from the Antigravity
+  review): WAITING ON YOU and BLOCKED now come before RUNNING IN PARALLEL; tracks
+  without evidence collapse into one count line; `gh: not used` names the actual
+  reason. The grid itself is byte-identical; the golden files were regenerated only
+  for those sections.
+- Released: `status/history.jsonl`, the board and this repo's own `STATUS.md` are
+  committed; the review's skill-discovery fixes from 0.2.x are included.
 
-## 0.2.0 (unreleased, 2026-11-29)
+## 0.2.0 (2026-11-29)
 
 - Placed with right-shape: a Skill over a deterministic Tool, engine None
   (`docs/PLACEMENT.md`). Not a Smart Tool.
