@@ -1,7 +1,29 @@
 # status
 
+## If you are an AI installing this
+
+Needs git and Python 3.11+. One line, safe to rerun (a rerun reports "unchanged"):
+
+```sh
+git clone https://github.com/michaeljabbour/amplifier-capability-status ~/.local/share/amplifier-capability-status && python3 ~/.local/share/amplifier-capability-status/scripts/capability.py install
+```
+
+From an existing checkout: `python3 scripts/capability.py install`. It copies
+the `status` skill (`skills/status/`, with its stdlib package) into every
+detected skill folder (`~/.claude/skills`, `~/.agents/skills`, Codex, OpenCode
+and Gemini folders when present; `--dest DIR` overrides), writes a `status`
+launcher to `~/.local/bin`, prints exactly what it wrote and changes no global
+settings.
+
+- **Verify:** `status --version`, then `cd "$(mktemp -d)" && status init && status show`
+- **Uninstall:** `python3 ~/.local/share/amplifier-capability-status/scripts/capability.py uninstall`
+  (removes only what install wrote)
+
+The repository is not published yet; until it is, use the checkout line.
+Details: [docs/INSTALL.md](docs/INSTALL.md).
+
 A project status board for any agent harness. One plain file (`STATUS.md`)
-holds the tracks; one stdlib Python script (`status.py`) renders them, adds
+holds the tracks; one stdlib Python package (the `status` command) renders them, adds
 what is running in parallel, what is blocked and what is waiting on you, and
 says when a report is due. No daemon and no dependencies. git and `gh` are
 used when they are present and are never required.
@@ -54,7 +76,7 @@ See [examples/STATUS.md](examples/STATUS.md) for a full board.
 Requires Python 3.11 or newer.
 
 ```sh
-ln -s "$PWD/status.py" ~/.local/bin/status   # or call python3 /path/to/status.py
+python3 scripts/capability.py install       # or call python3 /path/to/status.py
 cd your-project
 status init                                   # writes STATUS.md, gitignores .status/
 status set "API" --percent 40 --state "Building" --owner agent:claude --active
@@ -190,19 +212,19 @@ The board can be shown in two ways:
 Options:
 
 1. **Plugin:** this repo is a plugin (`.claude-plugin/plugin.json`,
-   `hooks/hooks.json`, `skills/status-report/SKILL.md`). Try it with
+   `hooks/hooks.json`, `skills/status/SKILL.md`). Try it with
    `claude --plugin-dir /path/to/amplifier-capability-status`.
 2. **Project hooks:** `status install-hooks --harness claude-code` prints the
    change. Add `--yes` to write it. It merges two hooks into
    `.claude/settings.local.json` (`--shared` writes `.claude/settings.json`
-   instead) and copies the skill into `.claude/skills/status-report/`. It
+   instead) and copies the skill into `.claude/skills/status/`. It
    writes nothing outside the project's `.claude/`.
 3. **By hand:** copy
    [adapters/claude-code/settings.example.json](adapters/claude-code/settings.example.json).
    The optional `PostToolUse` entry (matcher `Bash`) also surfaces a due board
    as `additionalContext` right after a commit.
 
-The skill (`/status-report`) is for on-demand use: "where are we?"
+The skill (`/status`, from `skills/status/`) is for on-demand use: "where are we?"
 
 ### Amplifier
 

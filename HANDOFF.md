@@ -1,86 +1,83 @@
 # Handoff: amplifier-capability-status
 
-You're picking this up in a fresh session. Read this file, then `README.md`, `status.py` and `tests/`, before changing anything.
+Read this, then `AGENTS.md` (repo rules), `docs/PLACEMENT.md` (why it is shaped
+this way) and `docs/VALIDATION.md` (what is and is not proven).
 
-## What the owner wants (in their words)
+## What was done (2026-11-29, local only, nothing pushed)
 
-> "I really like your status report style and approach. It would be great if we built a smart tool or something that enables that for any project... also noting what is parallel, if there is anything that is blocked, etc... simplest capability possible compatible with all harnesses that runs at appropriate intervals a user would expect by time or tokens spent or commits or PRs or whatever."
+1. **Golden output captured first** from the untouched 0.1.0 `status.py`
+   (commit `db80450`): 15 deterministic cases in `tests/golden/`, driven by
+   `tests/golden_cases.py` (fixed clock, `TZ=UTC`, synthetic git/gh). The only
+   later edit to the golden files masks the JSON `"version"` value.
+2. **Placed with right-shape** (`docs/PLACEMENT.md`): a Skill at rung 2 over a
+   deterministic Tool, engine None. Need 3 → rung 2, ceiling 6 (G4 unknown).
+   **Not a Smart Tool**, so the smart-tools spec was deliberately not applied.
+3. **Reshaped to the capability contract:**
+   - Library `src/amplifier_capability_status/` (`core.py` is the old
+     `status.py`, stdlib only); `python3 -m amplifier_capability_status`;
+     `pyproject.toml` exposes a `status` console script.
+   - `status.py` at the root is now a thin wrapper (plugin hooks still call it).
+   - `capability.json` (`amplifier-capability/v1`, kind `tool` + portable
+     method, engine `None`), `bundle.md`, `behaviors/status.yaml`.
+   - Portable method `skills/status/SKILL.md` + launcher `skills/status/scripts/status`.
+     The skill was renamed from `status-report`; the plugin is now `status`.
+   - `scripts/capability.py install | plan | check | uninstall`: auto-detects
+     `~/.claude`, `~/.agents`, `~/.codex`, OpenCode and Gemini skill folders
+     (`--dest` overrides), writes SHA-256 receipts, refuses foreign or edited
+     files without `--force`, rerun prints `unchanged`, writes a `status`
+     launcher to `~/.local/bin` (`--no-bin`, `--bin-name pstatus` for fish).
+   - `AGENTS.md`, `CHANGELOG.md`, `docs/INSTALL.md`, `docs/VALIDATION.md`,
+     `Makefile` (`make check` = tests + golden + pyright), `pyrightconfig.json`.
+4. **Pyright: 17 errors → 0.** `_root()` now always returns `Path`; `_find()` is
+   the optional variant. Also fixed a latent `None - float` in `render_sections`.
+5. **Tests: 37 pass** (the original 31, plus golden, entry points and 4 install tests).
 
-> "Regardless of the shape we choose, it needs to be super easy for any AI to install it."
+## Verified versus unverified
 
-They like the grid **exactly as it renders today** (see `examples/STATUS.md` and `README.md`):
+Verified locally: tests, golden byte-identity, pyright, install round trip
+in a temp HOME (install → `unchanged` → verify → check → uninstall → clean).
 
+Unverified: any live Claude Code, Amplifier, Codex, OpenCode or Gemini
+session; the Amplifier `status:adapters/amplifier/module` source form; real
+`gh` PR/CI data; the installer against your real HOME. Details in `docs/VALIDATION.md`.
+
+## Try it with your tools
+
+```sh
+python3 scripts/capability.py plan        # preview, writes nothing
+python3 scripts/capability.py install     # into every detected skill folder
+status --version && cd "$(mktemp -d)" && status init && status show
+python3 scripts/capability.py uninstall
 ```
-TRACK                              PROGRESS                 STATE
-─────────────────────────────────────────────────────────────────────────
-Plain terminal 0.4.0               █████████░  90%          Done; needs tablet test
-Warp: runs on emulator             ████████░░  75%          Live now on your screen
-Warp: on your tablet               ░░░░░░░░░░   0%          Waiting on you
-─────────────────────────────────────────────────────────────────────────
-WARP PORT OVERALL                  ██████░░░░  60%
-```
 
-It's followed by RUNNING IN PARALLEL, BLOCKED (with who unblocks), WAITING ON YOU, EVIDENCE and SIGNALS. Keep that output byte-for-byte unless your placement requires a change, and capture golden output from the current code first so you can prove it.
+Claude Code without installing: `claude --plugin-dir .` (skill appears as
+`/status:status`). Per project: `status install-hooks --harness claude-code`.
 
-## Current state (commit `5581260`, local only, no remote)
+## Next steps, ranked
 
-- **Source of truth:** `status.py`, one stdlib-only file (Python 3.11+). The board is `STATUS.md` with a TOML block between `+++` lines.
-- **Commands:** `show`, `init`, `set`, `due`, `json`, `watch`, `tick`, `sync`, `hook`, `install-hooks`.
-- **Due triggers (all configurable in `[due]`):**
-  - 30 minutes, only if there was activity
-  - 3 commits
-  - 10 turns
-  - 100k tokens, if a harness passes a count
-  - a PR opened or merged, or CI finished (via `gh`)
-  - newly blocked or waiting-on-user
-- **Adapters:** an AGENTS.md snippet, a Claude Code plugin (`.claude-plugin/`, `hooks/hooks.json`, `skills/status-report/`), `adapters/claude-code/settings.example.json`, `adapters/amplifier/` (bundle + hooks module), `adapters/git/post-commit`.
-- **Tests:** `python3 -m unittest discover -s tests` gives 31 passing, about 20 s (Python startup is slow on this Mac).
-- **Known problems:** 17 Pyright errors (`Path | None` passed where `Path` is expected in status.py, roughly lines 630–760; the tests' `import status` is unresolved).
-- **Unverified:** not loaded in a live Claude Code or Amplifier session; Codex, OpenCode and Gemini only through the AGENTS.md text; PR/CI triggers tested only by unit tests.
+1. Drive one live session each in Claude Code and Codex after `install`;
+   record discovery, hook firing and a reported board in `docs/VALIDATION.md`.
+2. Load `behaviors/status.yaml` in Amplifier and fix the module `source:` if
+   the bundle-relative form does not resolve.
+3. Publish (owner decision): create the repo, then the README one-liner works.
+4. Run the L1 benchmark in `docs/PLACEMENT.md` (trap, leave-alone, stopping,
+   consistency, skill-withheld control) and date it.
+5. `uninstall` leaves an empty `skills/` folder it created; tidy that.
 
-## Your job
+## Brief for a reviewer (for example Anti Gravity)
 
-### 1. Apply Right Shape first
-The skill is installed at `~/.claude/skills/right-shape/`; ask for it by name.
-- **Placement card:** Shape (Tool / Smart Tool / Skill / Agent / Team), Freedom rung, Engine, the safety ceiling, and the test the result must pass. Save it as `docs/PLACEMENT.md`.
-- **Expect a small answer:** most of this is a deterministic **Tool** plus a **Skill** that tells agents to keep `STATUS.md` current.
-- **Don't invent an AI feature to qualify as a Smart Tool.** The smart-tools spec *requires* a genuinely model-powered capability, and requires deterministic paths to work with no provider configured.
-- **If the placement does say Smart Tool,** an honest candidate is turning git/CI/agent signals plus a free-text log into *suggested* track updates and percentages with cited evidence, behind an optional provider.
+Goal: refine the UX and capabilities without breaking the contract.
 
-### 2. Reshape to the owner's capability shape
-Reference: https://github.com/michaeljabbour/amplifier-capability-right-shape (clone it read-only; a copy may still be at `/tmp/ref-rs`).
-- **Manifest:** `capability.json` with `contract_version: amplifier-capability/v1`, `kind`, `promise`, `surfaces`, `portable_method`, `interfaces`, `install_commands`, `engine`.
-- **Amplifier:** `bundle.md`, `behaviors/status.yaml`.
-- **Portable method:** `skills/status/SKILL.md`.
-- **Install:** `scripts/capability.py` with `install` / `check` / `uninstall` (refuses conflicts, no global side effects).
-- **Docs and plumbing:** `AGENTS.md`, `CHANGELOG.md`, `docs/INSTALL.md`, `docs/VALIDATION.md`, `Makefile` (`test`, `check`), `tests/`. The static site is optional and can come later.
-
-### 3. If and only if it's a Smart Tool
-Follow https://github.com/microsoft/amplifier-smart-tools (clone it read-only; a copy may be at `/tmp/ref-st`). Read `spec/` and `conformance/`.
-- **Library and CLI:** the library is the tool, e.g. `src/amplifier_capability_status/` with a `pyproject.toml`. The CLI is a thin wrapper with no domain logic, and `--help` text comes from the library.
-- **Manifest:** `SMART_TOOL.md` (YAML front matter) beside the code, named by `smart-tool.json` at the distribution root.
-- **Conformance:** pass `uv run <ref-st>/conformance/run.py .` and record the verdict in `docs/VALIDATION.md`.
-
-### 4. Make it trivially easy for any AI to install (hard requirement)
-- **One copy-paste line** on the README's first screen. It needs only git and Python 3.11+, works offline after clone and never pipes a download into a shell.
-- **Idempotent:** a rerun reports "unchanged".
-- **Auto-detect skill folders:** `~/.claude/skills`, `~/.agents/skills`, and Codex/OpenCode/Gemini equivalents when they exist. `--dest` overrides.
-- **Print exactly what was written,** then the single next step.
-- **An "If you are an AI installing this" section** at the top of README.md and in AGENTS.md: install, verify (`status --version`; `status init && status show` in a temp dir), uninstall.
-- **A test** that installs into a temp dir, reruns idempotently, verifies, then uninstalls.
-
-### 5. Finish
-- **Port all 31 tests and keep them passing;** add tests for any new API or AI path, with a mocked provider.
-- **Fix the Pyright errors.**
-- **Prove the grid is byte-identical** to the golden output.
-- **Rewrite this HANDOFF.md** with what you did, what's verified, and ranked next steps.
-- **Commit** in logical steps.
-
-## Constraints
-- **Local only:** don't create a GitHub repo or push without the owner saying so.
-- **No global changes:** don't modify `~/.claude/settings.json` or any global config. Hooks go into a target project only after printing what will be written.
-- **Keep it simple:** no daemons; the runtime stays stdlib-only (optional `git` and `gh`).
-- **Be honest:** report what's verified versus unverified.
-
-## Context
-This came out of a session building **Pocket Workbench** (`~/dev/pocket-workbench`), an Android tablet terminal with a Warp port in progress. Its status grid is the original example. That project is separate; don't edit it from here.
+- **Hard rules (from `AGENTS.md`):** stdlib only at runtime; `make check` must
+  pass; the golden files are the spec for the grid. Do not regenerate them
+  unless the owner approves a visible change. Propose changes to the output as
+  a diff of `tests/golden/*.txt` first.
+- **Worth reviewing:** wording of the installer output and the `Next:` line;
+  the SKILL.md instructions (are agents reliably reporting at checkpoints?);
+  `status set` ergonomics (fuzzy track matching, multiple flags); whether the
+  README's first screen is enough for a stranger to install.
+- **Capability ideas, not yet justified:** a `status suggest` that proposes
+  track updates from git/CI signals with cited evidence. It would make this
+  a Smart Tool and needs an optional provider plus the L1 fixtures first.
+  Don't add it just to qualify for the shape.
+- **Out of scope:** daemons, global settings edits, network calls beyond `gh`.
