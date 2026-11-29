@@ -14,6 +14,9 @@
   `smart-status`; `uninstall` removes either.
 - `install-hooks --harness claude-code` no longer copies the skill into the project
   when it is already installed in `~/.claude/skills`, so it is not loaded twice.
+- `install-hooks --harness claude-code` adds `.claude/settings.local.json` to the clone's
+  `.git/info/exclude` when git does not already ignore it (shown in the plan first), so
+  the personal file with an absolute path is not committed by accident.
 - SKILL.md: the description now says to use it whenever a project has a STATUS.md
   and the user says "status", and never to hand-draw a status table or grid
   (observed: an agent drew its own release-gate grid instead of the board). It also

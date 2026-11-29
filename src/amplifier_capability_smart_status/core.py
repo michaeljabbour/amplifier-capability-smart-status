@@ -1154,6 +1154,23 @@ def _claude_hook_cmd() -> str:
     return f'python3 "{_script()}" hook claude-code'
 
 
+def _local_exclude(root: Path, settings: Path) -> tuple[Path, str, str] | None:
+    """Keep the personal settings file (it holds an absolute path) out of commits, locally."""
+    rel = settings.relative_to(root).as_posix()
+    if _run(["git", "rev-parse", "--is-inside-work-tree"], root) is None:
+        return None
+    if _run(["git", "check-ignore", "-q", rel], root) is not None:  # exit 0: already ignored
+        return None
+    out = _run(["git", "rev-parse", "--git-path", "info/exclude"], root)
+    if out is None:
+        return None
+    path = root / out.strip()
+    cur = path.read_text(encoding="utf-8") if path.exists() else ""
+    sep = "" if not cur or cur.endswith("\n") else "\n"
+    return (path, cur + sep + rel + "\n",
+            f"exclude {rel} from git in this clone only (it holds an absolute path)")
+
+
 def plan_install(harness: str, root: Path, shared: bool = False) -> list[tuple[Path, str, str]]:
     """Return [(path, new_content, description)] without writing anything."""
     plan = []
@@ -1175,6 +1192,9 @@ def plan_install(harness: str, root: Path, shared: bool = False) -> list[tuple[P
         if added:
             plan.append((settings, json.dumps(data, indent=2) + "\n",
                          f"add {', '.join(added)} hooks running: {cmd}"))
+            exclude = _local_exclude(root, settings) if not shared else None
+            if exclude is not None:
+                plan.append(exclude)
         skill_src = _skill_source()
         skill_dst = root / ".claude" / "skills" / "smart-status" / "SKILL.md"
         global_skill = Path(os.environ.get("HOME") or Path.home()) / ".claude" / "skills" / "smart-status"

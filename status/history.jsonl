@@ -4,3 +4,6 @@
 {"v":1,"t":1795973984,"h":"c0a7321","k":"m","n":"0.3.0 merged"}
 {"v":1,"t":1795974148,"h":"925b29a","k":"r","c":{"Publish 0.3.0":{"p":100,"s":"Live","e":1}}}
 {"v":1,"t":1795974148,"h":"925b29a","k":"m","n":"0.3.0 published"}
+{"v":1,"t":1795995422,"h":"27a8a97","k":"r","c":{"Publish 0.3.1: rename to smart-status":{"p":100,"s":"Live; owner install migrated","b":0,"w":0,"e":1}}}
+{"v":1,"t":1795995423,"h":"27a8a97","k":"r","c":{"Hooks in pocket-workbench":{"p":100,"s":"Installed; active on next session start","b":0,"w":0,"e":1}}}
+{"v":1,"t":1795995423,"h":"27a8a97","k":"m","n":"0.3.1 smart-status"}

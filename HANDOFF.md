@@ -5,7 +5,13 @@ this way) and `docs/VALIDATION.md` (what is and is not proven). This repository
 keeps its own board in `STATUS.md` and its history in `status/history.jsonl`:
 run `status show`, `status log` or `status timeline` here.
 
-## State (0.3.0, 2026-11-29)
+## State (0.3.1, 2026-11-29)
+
+- **Renamed in 0.3.1:** repository `amplifier-capability-smart-status` (GitHub redirects
+  the old URL; the old Pages URL does not redirect), package
+  `amplifier_capability_smart_status`, skill `smart-status` (Claude Code's built-in
+  `/status` shadowed `status`). The `status` command is unchanged. Rerunning the
+  one-liner migrates an old install; verified on the owner's machine.
 
 - **Public:** https://github.com/michaeljabbour/amplifier-capability-smart-status (MIT),
   site at https://michaeljabbour.github.io/amplifier-capability-smart-status/ (built by

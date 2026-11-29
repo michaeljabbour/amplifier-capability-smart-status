@@ -454,6 +454,23 @@ class PackageTests(unittest.TestCase):
             self.assertEqual(r.stdout.strip(), S.VERSION, r.stderr)
 
 
+class InstallHooksGitTests(unittest.TestCase):
+    @unittest.skipUnless(S.shutil.which("git"), "git not installed")
+    def test_personal_settings_are_excluded_locally(self):
+        with tempfile.TemporaryDirectory() as d:
+            env = {"HOME": str(Path(d) / "home"), "STATUS_NO_GH": "1"}
+            subprocess.run(["git", "init", "-q"], cwd=d, check=True)
+            run_cli(["init"], d, env)
+            r = run_cli(["install-hooks", "--harness", "claude-code", "--yes"], d, env)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn(".claude/settings.local.json", (Path(d) / ".git" / "info" / "exclude").read_text())
+            st = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all"], cwd=d,
+                                capture_output=True, text=True).stdout
+            self.assertNotIn("settings.local.json", st)
+            r = run_cli(["install-hooks", "--harness", "claude-code"], d, env)
+            self.assertIn("already installed", r.stdout)           # idempotent, no second line
+
+
 class DocsTests(unittest.TestCase):
     def test_readme_carries_agents_snippet(self):
         self.assertIn(S.AGENTS_SNIPPET, (ROOT / "README.md").read_text())
