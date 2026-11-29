@@ -228,11 +228,11 @@ The skill (`/status`, from `skills/status/`) is for on-demand use: "where are we
 
 ### Amplifier
 
-`adapters/amplifier/` is a hook module in the same form as the
-`amplifier-module-hooks-*` repos, with a `bundle.md`. On `prompt:submit` it
-counts a turn and, when a report is due, injects the board as ephemeral
-context. On `orchestrator:complete` it shows a board that is still due through
-`user_message`. Set `status_command` in the bundle config to
+Root [bundle.md](bundle.md) and [behaviors/status.yaml](behaviors/status.yaml)
+wire the `status` skill and the hook module in `adapters/amplifier/module/`. On
+`prompt:submit` it counts a turn and, when a report is due, injects the board as
+ephemeral context. On `orchestrator:complete` it shows a board that is still due
+through `user_message`. Set `status_command` in the bundle config to
 `["python3", "/abs/path/status.py"]` if `status` is not on PATH. The module only
 calls `status hook json`.
 
