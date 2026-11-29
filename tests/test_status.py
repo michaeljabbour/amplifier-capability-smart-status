@@ -1,4 +1,4 @@
-"""Stdlib tests for status.py. Run: python3 -m unittest discover -s tests"""
+"""Stdlib tests for the status library and CLI. Run: python3 -m unittest discover -s tests"""
 
 import io
 import json
@@ -11,8 +11,11 @@ from contextlib import redirect_stdout
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
-import status as S  # noqa: E402
+sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from amplifier_capability_status import core as S  # noqa: E402
+
+import golden_cases  # noqa: E402
 
 SCRIPT = str(ROOT / "status.py")
 
@@ -189,7 +192,9 @@ class RenderTests(unittest.TestCase):
         self.assertIn("OVERALL", out)
 
     def test_stale(self):
-        stale = S.stale_tracks(doc_of(), S.parse_time("2026-11-03T00:00:00Z"))
+        at = S.parse_time("2026-11-03T00:00:00Z")
+        assert at is not None
+        stale = S.stale_tracks(doc_of(), at)
         self.assertEqual([t["name"] for t, _ in stale], ["Warp: IME"])
 
 
@@ -344,7 +349,7 @@ class CliTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         settings = json.loads((self.dir / ".claude" / "settings.local.json").read_text())
         self.assertEqual(set(settings["hooks"]), {"UserPromptSubmit", "Stop"})
-        self.assertTrue((self.dir / ".claude" / "skills" / "status-report" / "SKILL.md").exists())
+        self.assertTrue((self.dir / ".claude" / "skills" / "status" / "SKILL.md").exists())
         self.assertIn("already installed", self.cli("install-hooks", "--harness", "claude-code").stdout)
 
 
@@ -364,6 +369,29 @@ class GitTests(unittest.TestCase):
             r = run_cli(["due", "-v"], d, env)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertIn("3 commits since last report", r.stderr)
+
+
+class GoldenTests(unittest.TestCase):
+    """Output recorded from the original status.py must stay byte-identical."""
+
+    def test_byte_identical_to_golden(self):
+        got = golden_cases.cases(S)
+        files = sorted(p.stem for p in golden_cases.GOLDEN.glob("*.txt"))
+        self.assertEqual(sorted(got), files)
+        for name, text in got.items():
+            with self.subTest(case=name):
+                want = (golden_cases.GOLDEN / f"{name}.txt").read_bytes().decode("utf-8")
+                self.assertEqual(text, want)
+
+
+class PackageTests(unittest.TestCase):
+    def test_version_and_entry_points_agree(self):
+        import amplifier_capability_status as pkg
+        self.assertEqual(pkg.__version__, S.VERSION)
+        for cmd in ([sys.executable, SCRIPT, "--version"],
+                    [sys.executable, "-m", "amplifier_capability_status", "--version"]):
+            r = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT / "src")
+            self.assertEqual(r.stdout.strip(), S.VERSION, r.stderr)
 
 
 class DocsTests(unittest.TestCase):

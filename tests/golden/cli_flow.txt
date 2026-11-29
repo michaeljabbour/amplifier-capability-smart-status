@@ -125,7 +125,7 @@ $ status tick --tokens 500
 $ status json
 [exit 0]
 {
-  "version": "0.1.0",
+  "version": "<VERSION>",
   "project": "<TMP>",
   "title": "Demo",
   "generated_at": "2026-11-29T15:16:00Z",

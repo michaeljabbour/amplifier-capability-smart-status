@@ -165,7 +165,9 @@ def cases(S) -> dict[str, str]:
             else:
                 os.environ[k] = v
         time.tzset()
-    return out
+    # The release number is the one field allowed to change between versions.
+    tag = f'"version": "{S.VERSION}"'
+    return {k: v.replace(tag, '"version": "<VERSION>"') for k, v in out.items()}
 
 
 def _load_module():
@@ -175,7 +177,7 @@ def _load_module():
     try:
         from amplifier_capability_status import core as S  # type: ignore[import-not-found]
     except ImportError:
-        import status as S  # type: ignore[import-not-found,no-redef]
+        import status as S  # type: ignore[import-not-found,no-redef]  # pre-0.2 layout
     return S
 
 
@@ -189,6 +191,6 @@ if __name__ == "__main__":
         print(f"wrote {len(got)} golden files to {GOLDEN} from {S.__file__}")
     else:
         bad = [n for n, t in got.items()
-               if (GOLDEN / f"{n}.txt").read_text(encoding="utf-8", newline="") != t]
+               if (GOLDEN / f"{n}.txt").read_bytes().decode("utf-8") != t]
         print("golden: " + ("all identical" if not bad else "DIFFER: " + ", ".join(bad)))
         sys.exit(1 if bad else 0)

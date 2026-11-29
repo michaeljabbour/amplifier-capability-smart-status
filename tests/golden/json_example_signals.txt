@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "<VERSION>",
   "project": "/projects/warp",
   "title": "Warp port",
   "generated_at": "2026-11-29T15:16:00Z",
