@@ -1,0 +1,7 @@
+TRACK                              PROGRESS                 STATE
+───────────────────────────────────────────────────────────────────────────────────
+Plain terminal 0.4.0               █████████░  90%          Done; needs tablet test
+Warp: runs on emulator             ████████░░  75%          Live now on your screen
+Warp: on your tablet               ░░░░░░░░░░   0%          Waiting on you
+───────────────────────────────────────────────────────────────────────────────────
+WARP PORT OVERALL                  ██████░░░░  55%

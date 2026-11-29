@@ -1,0 +1,61 @@
++++
+title = "Warp port"
+
+[[track]]
+name = "Plain terminal 0.4.0"
+percent = 90
+state = "Done; needs tablet test"
+owner = "agent:claude"
+evidence = ["commit f0d1f70"]
+updated_at = "2026-11-29T14:56:39Z"
+
+[[track]]
+name = "Warp: compiles for Android"
+percent = 100
+state = "Done"
+owner = "ci:android-build"
+evidence = ["CI: assembleDebug green"]
+updated_at = "2026-11-29T14:56:39Z"
+
+[[track]]
+name = "Warp: runs on emulator"
+percent = 75
+state = "Live now on your screen"
+owner = "agent:claude-main"
+active = true
+evidence = ["screenshot warp-emulator.png"]
+updated_at = "2026-11-29T14:56:40Z"
+
+[[track]]
+name = "Warp: keyboard (Ctrl/Esc, IME)"
+percent = 30
+state = "Next up"
+owner = "agent:claude-kbd"
+active = true
+updated_at = "2026-11-29T14:56:40Z"
+
+[[track]]
+name = "Warp: on your tablet"
+percent = 0
+state = "Waiting on you"
+owner = "person:owner"
+waiting_on_user = "Install the debug APK on the Tablet 12 Pro, run the demo offline"
+updated_at = "2026-11-29T14:56:40Z"
+
+[[track]]
+name = "Warp: IME composition"
+percent = 10
+state = ""
+owner = "agent:claude-kbd"
+blocked_by = "upstream IME bridge bug in the terminal library"
+unblocker = "upstream maintainer (issue to file)"
+updated_at = "2026-11-29T14:56:41Z"
+
+[[track]]
+name = "Release notes"
+percent = 80
+state = "Draft ready"
+owner = "agent:claude"
+waiting_on_user = "Approve wording in docs/RELEASE.md"
+updated_at = "2026-11-29T14:56:42Z"
++++

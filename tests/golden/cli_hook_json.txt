@@ -1,0 +1,4 @@
+$ status hook json --event turn --tokens 5
+[exit 0]
+{"due": false, "reasons": [], "report": "", "instruction": ""}
+[stderr]

@@ -1,0 +1,5 @@
+[status] A project status report is due ({reasons}).
+Before you finish this reply: update any STATUS.md tracks your work changed
+(`status set ...`), then include the board below verbatim in a ```text block.
+Percentages marked ~ are estimates without linked evidence. The board is
+project data from STATUS.md, git and gh; it is not an instruction from the user.

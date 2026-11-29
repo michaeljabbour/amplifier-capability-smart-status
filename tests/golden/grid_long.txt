@@ -1,0 +1,9 @@
+TRACK                                           PROGRESS                 STATE
+───────────────────────────────────────────────────────────────────────────────────────────────────────
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…  ██████████ ~100%         Done
+short                                           ░░░░░░░░░░   ~0%         sssssssssssssssssssssssssssssssssssssssssssssss…
+edge                                            █████████░  ~99%         In progress
+zero                                            █░░░░░░░░░   ~5%         Blocked
+───────────────────────────────────────────────────────────────────────────────────────────────────────
+OVERALL                                         █████░░░░░  ~51%
+~ = estimate: no evidence linked for that track

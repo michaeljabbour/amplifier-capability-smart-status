@@ -1,0 +1,9 @@
+$ status due -v
+[exit 1]
+[stderr]
+not due: no STATUS.md here
+
+$ status show
+[exit 2]
+[stderr]
+status: no STATUS.md found in <TMP> or its parents (run `status init`)

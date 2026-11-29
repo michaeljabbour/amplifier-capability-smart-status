@@ -1,0 +1,33 @@
+TRACK                              PROGRESS                 STATE
+───────────────────────────────────────────────────────────────────────────────────
+Plain terminal 0.4.0               █████████░  90%          Done; needs tablet test
+Warp: compiles for Android         ██████████ 100%          Done
+Warp: runs on emulator             ████████░░  75%          Live now on your screen
+Warp: keyboard (Ctrl/Esc, IME)     ███░░░░░░░ ~30%          Next up
+Warp: on your tablet               ░░░░░░░░░░  ~0%          Waiting on you
+Warp: IME composition              █░░░░░░░░░ ~10%          Blocked
+Release notes                      ████████░░ ~80%          Draft ready
+───────────────────────────────────────────────────────────────────────────────────
+WARP PORT OVERALL                  ██████░░░░ ~55%
+~ = estimate: no evidence linked for that track
+
+RUNNING IN PARALLEL (2)
+  Warp: runs on emulator              agent:claude-main
+  Warp: keyboard (Ctrl/Esc, IME)      agent:claude-kbd
+
+BLOCKED (1)
+  Warp: IME composition               on: upstream IME bridge bug in the terminal library
+                                      unblock: upstream maintainer (issue to file)
+
+WAITING ON YOU (2)
+  Warp: on your tablet                Install the debug APK on the Tablet 12 Pro, run the demo offline
+  Release notes                       Approve wording in docs/RELEASE.md
+
+EVIDENCE
+  Plain terminal 0.4.0                commit f0d1f70
+  Warp: compiles for Android          CI: assembleDebug green
+  Warp: runs on emulator              screenshot warp-emulator.png
+  Warp: keyboard (Ctrl/Esc, IME)      none (percent is an estimate)
+  Warp: on your tablet                none (percent is an estimate)
+  Warp: IME composition               none (percent is an estimate)
+  Release notes                       none (percent is an estimate)

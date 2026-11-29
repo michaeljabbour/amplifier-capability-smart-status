@@ -1,0 +1,18 @@
+TRACK                              PROGRESS                 STATE
+─────────────────────────────────────────────────────────────────────────
+(no tracks yet: status set "<track>" --percent 0 --state "Next up")
+─────────────────────────────────────────────────────────────────────────
+OVERALL                            ░░░░░░░░░░  ~0%
+~ = estimate: no evidence linked for that track
+
+RUNNING IN PARALLEL (0)
+  none
+
+BLOCKED (0)
+  none
+
+WAITING ON YOU (0)
+  nothing
+
+EVIDENCE
+  none

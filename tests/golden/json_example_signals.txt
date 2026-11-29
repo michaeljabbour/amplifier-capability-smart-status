@@ -1,0 +1,250 @@
+{
+  "version": "0.1.0",
+  "project": "/projects/warp",
+  "title": "Warp port",
+  "generated_at": "2026-11-29T15:16:00Z",
+  "overall": {
+    "percent": 55,
+    "estimate": true
+  },
+  "tracks": [
+    {
+      "name": "Plain terminal 0.4.0",
+      "percent": 90,
+      "state": "Done; needs tablet test",
+      "owner": "agent:claude",
+      "evidence": [
+        "commit f0d1f70"
+      ],
+      "updated_at": "2026-11-29T14:56:39Z",
+      "blocked_by": "",
+      "unblocker": "",
+      "waiting_on_user": "",
+      "active": false,
+      "estimate": false,
+      "stale": false,
+      "display_state": "Done; needs tablet test"
+    },
+    {
+      "name": "Warp: compiles for Android",
+      "percent": 100,
+      "state": "Done",
+      "owner": "ci:android-build",
+      "evidence": [
+        "CI: assembleDebug green"
+      ],
+      "updated_at": "2026-11-29T14:56:39Z",
+      "blocked_by": "",
+      "unblocker": "",
+      "waiting_on_user": "",
+      "active": false,
+      "estimate": false,
+      "stale": false,
+      "display_state": "Done"
+    },
+    {
+      "name": "Warp: runs on emulator",
+      "percent": 75,
+      "state": "Live now on your screen",
+      "owner": "agent:claude-main",
+      "active": true,
+      "evidence": [
+        "screenshot warp-emulator.png"
+      ],
+      "updated_at": "2026-11-29T14:56:40Z",
+      "blocked_by": "",
+      "unblocker": "",
+      "waiting_on_user": "",
+      "estimate": false,
+      "stale": false,
+      "display_state": "Live now on your screen"
+    },
+    {
+      "name": "Warp: keyboard (Ctrl/Esc, IME)",
+      "percent": 30,
+      "state": "Next up",
+      "owner": "agent:claude-kbd",
+      "active": true,
+      "updated_at": "2026-11-29T14:56:40Z",
+      "blocked_by": "",
+      "unblocker": "",
+      "waiting_on_user": "",
+      "evidence": [],
+      "estimate": true,
+      "stale": false,
+      "display_state": "Next up"
+    },
+    {
+      "name": "Warp: on your tablet",
+      "percent": 0,
+      "state": "Waiting on you",
+      "owner": "person:owner",
+      "waiting_on_user": "Install the debug APK on the Tablet 12 Pro, run the demo offline",
+      "updated_at": "2026-11-29T14:56:40Z",
+      "blocked_by": "",
+      "unblocker": "",
+      "active": false,
+      "evidence": [],
+      "estimate": true,
+      "stale": false,
+      "display_state": "Waiting on you"
+    },
+    {
+      "name": "Warp: IME composition",
+      "percent": 10,
+      "state": "",
+      "owner": "agent:claude-kbd",
+      "blocked_by": "upstream IME bridge bug in the terminal library",
+      "unblocker": "upstream maintainer (issue to file)",
+      "updated_at": "2026-11-29T14:56:41Z",
+      "waiting_on_user": "",
+      "active": false,
+      "evidence": [],
+      "estimate": true,
+      "stale": false,
+      "display_state": "Blocked"
+    },
+    {
+      "name": "Release notes",
+      "percent": 80,
+      "state": "Draft ready",
+      "owner": "agent:claude",
+      "waiting_on_user": "Approve wording in docs/RELEASE.md",
+      "updated_at": "2026-11-29T14:56:42Z",
+      "blocked_by": "",
+      "unblocker": "",
+      "active": false,
+      "evidence": [],
+      "estimate": true,
+      "stale": false,
+      "display_state": "Draft ready"
+    }
+  ],
+  "parallel": [
+    "Warp: runs on emulator",
+    "Warp: keyboard (Ctrl/Esc, IME)"
+  ],
+  "blocked": [
+    {
+      "track": "Warp: IME composition",
+      "blocked_by": "upstream IME bridge bug in the terminal library",
+      "unblocker": "upstream maintainer (issue to file)"
+    }
+  ],
+  "waiting_on_user": [
+    {
+      "track": "Warp: on your tablet",
+      "what": "Install the debug APK on the Tablet 12 Pro, run the demo offline"
+    },
+    {
+      "track": "Release notes",
+      "what": "Approve wording in docs/RELEASE.md"
+    }
+  ],
+  "signals": {
+    "git": {
+      "head": "52f38cc0123456789",
+      "branch": "main",
+      "commits_since": 3,
+      "has_remote": true,
+      "branches": [
+        {
+          "name": "main",
+          "age": 10,
+          "subject": "m"
+        },
+        {
+          "name": "warp-keyboard",
+          "age": 30,
+          "subject": "k"
+        },
+        {
+          "name": "old",
+          "age": 999999,
+          "subject": "o"
+        }
+      ],
+      "worktrees": [
+        {
+          "path": "/x/pw",
+          "branch": "main"
+        },
+        {
+          "path": "/x/pw-kbd",
+          "branch": "warp-keyboard"
+        }
+      ]
+    },
+    "gh": {
+      "prs": [
+        {
+          "number": 12,
+          "title": "Warp keyboard: Ctrl and Esc keys on the soft keyboard",
+          "state": "OPEN",
+          "isDraft": false,
+          "updatedAt": "2026-11-29T09:00:00Z"
+        },
+        {
+          "number": 11,
+          "title": "old",
+          "state": "MERGED",
+          "updatedAt": "2026-11-28T09:00:00Z"
+        }
+      ],
+      "runs": [
+        {
+          "databaseId": 9,
+          "workflowName": "Warp Android spike (warp-android-build)",
+          "status": "in_progress",
+          "conclusion": "",
+          "updatedAt": "2026-11-29T09:04:00Z",
+          "headBranch": "warp-keyboard"
+        },
+        {
+          "databaseId": 8,
+          "workflowName": "build",
+          "status": "completed",
+          "conclusion": "failure",
+          "updatedAt": "2026-11-29T08:50:00Z",
+          "headBranch": "main"
+        }
+      ]
+    }
+  },
+  "due": {
+    "due": true,
+    "reasons": [
+      "3 commits since last report",
+      "newly blocked or waiting on you: Release notes, Warp: IME composition, Warp: on your tablet",
+      "PR #12 opened"
+    ],
+    "config": {
+      "every_minutes": 30,
+      "every_commits": 3,
+      "every_turns": 10,
+      "every_tokens": 100000,
+      "on_pr": true,
+      "on_ci": true,
+      "on_blocked": true,
+      "gh": true,
+      "gh_poll_minutes": 5,
+      "stale_hours": 24,
+      "branch_active_hours": 24
+    }
+  },
+  "state": {
+    "turns": 0,
+    "tokens": 12345,
+    "report": {
+      "at": 1795965120.0,
+      "head": "aaa",
+      "blocked": [],
+      "prs": {
+        "11": "MERGED"
+      },
+      "runs": [
+        8
+      ]
+    }
+  }
+}
