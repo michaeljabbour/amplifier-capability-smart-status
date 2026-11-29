@@ -1,0 +1,113 @@
+"""Install round trip in a temporary HOME: install, rerun, check, edit, uninstall."""
+
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+INSTALLER = ROOT / "scripts" / "capability.py"
+RECEIPT = ".capability-receipt.json"
+
+
+class InstallTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.home = Path(self.tmp.name).resolve()
+        (self.home / ".claude").mkdir()  # a fake Claude Code install; nothing else exists
+        self.bin = self.home / ".local" / "bin"
+        self.env = dict(os.environ, HOME=str(self.home),
+                        PATH=str(self.bin) + os.pathsep + os.environ.get("PATH", ""))
+        self.target = self.home / ".claude" / "skills" / "status"
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_installer(self, *args):
+        return subprocess.run([sys.executable, str(INSTALLER), *args], capture_output=True,
+                              text=True, env=self.env, stdin=subprocess.DEVNULL)
+
+    def test_round_trip(self):
+        r = self.run_installer("install")
+        self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+        for rel in ("SKILL.md", "scripts/status", "scripts/amplifier_capability_status/core.py", RECEIPT):
+            self.assertTrue((self.target / rel).is_file(), rel)
+        self.assertFalse((self.home / ".agents").exists())  # only detected harnesses
+        self.assertIn(f"wrote {self.target / 'SKILL.md'}", r.stdout)
+        self.assertTrue(r.stdout.rstrip().splitlines()[-1].startswith("Next: "))
+        launcher = self.bin / "status"
+        v = subprocess.run([str(launcher), "--version"], capture_output=True, text=True, env=self.env)
+        self.assertEqual(v.returncode, 0, v.stderr)
+        self.assertRegex(v.stdout.strip(), r"^\d+\.\d+\.\d+")
+
+        r = self.run_installer("install")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn(f"unchanged: {self.target}", r.stdout)
+        self.assertIn("unchanged: launcher", r.stdout)
+        self.assertNotIn("wrote", r.stdout)
+
+        r = self.run_installer("check")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertNotIn("FAIL", r.stdout)
+
+        skill = self.target / "SKILL.md"
+        skill.write_text(skill.read_text() + "\nlocal edit\n")
+        r = self.run_installer("install")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("edited files: SKILL.md", r.stderr)
+        self.assertIn("local edit", skill.read_text())  # nothing overwritten
+        self.assertEqual(self.run_installer("check").returncode, 1)
+        self.assertNotEqual(self.run_installer("uninstall").returncode, 0)
+
+        r = self.run_installer("uninstall", "--force")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertFalse(self.target.exists())
+        self.assertFalse(launcher.exists())
+        self.assertEqual(list((self.home / ".claude" / "skills").iterdir()), [])
+        self.assertIn("nothing to uninstall", self.run_installer("uninstall").stdout)
+
+    def test_refuses_foreign_destination_and_launcher(self):
+        foreign = self.home / "skills" / "status"
+        foreign.mkdir(parents=True)
+        (foreign / "SKILL.md").write_text("someone else's skill\n")
+        r = self.run_installer("install", "--dest", str(self.home / "skills"), "--no-bin")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("was not installed by this tool", r.stderr)
+        self.assertEqual((foreign / "SKILL.md").read_text(), "someone else's skill\n")
+
+        self.bin.mkdir(parents=True)
+        (self.bin / "status").write_text("#!/bin/sh\necho mine\n")
+        r = self.run_installer("install")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("--bin-name pstatus", r.stderr)
+        self.assertFalse(self.target.exists())  # refusal writes nothing at all
+        r = self.run_installer("install", "--bin-name", "pstatus")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual((self.bin / "status").read_text(), "#!/bin/sh\necho mine\n")
+        self.assertTrue((self.bin / "pstatus").is_file())
+
+    def test_plan_writes_nothing_and_dest_override(self):
+        dest = self.home / "elsewhere"
+        r = self.run_installer("plan", "--dest", str(dest), "--no-bin")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn(f"would install: {dest / 'status'}", r.stdout)
+        self.assertFalse(dest.exists())
+        r = self.run_installer("install", "--dest", str(dest), "--no-bin")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue((dest / "status" / RECEIPT).is_file())
+        self.assertFalse((self.home / ".claude" / "skills").exists())
+        self.assertFalse(self.bin.exists())
+
+    def test_fallback_destination_when_no_harness(self):
+        (self.home / ".claude").rmdir()
+        r = self.run_installer("install", "--no-bin")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue((self.home / ".agents" / "skills" / "status" / "SKILL.md").is_file())
+
+
+if __name__ == "__main__":
+    unittest.main()
