@@ -30,6 +30,18 @@ At the end of a task, after commits, or before handing back:
 - Otherwise update any tracks your work changed, then run
   `STATUS due && STATUS show`. Include the board only if it printed one.
 
+## History and milestones
+
+Reports are remembered in `status/history.jsonl` (commit it with your work).
+- When something meaningful lands (a release, a demo, a phase finishing), run
+  `STATUS milestone "<name>" [--track "<track>"]`. Add `--tag` only if the user
+  wants a git tag.
+- For "what changed since ...?" use `STATUS diff <milestone|date|commit>`; for
+  "where were we on ...?" use `STATUS show --at <...>`; `STATUS timeline` and
+  `STATUS log` give the long view.
+- `STATUS backfill` adds git-inferred events from before the board. Present
+  them as inferred, never as tracked progress.
+
 ## Rules
 
 - A percentage without evidence is shown as `~NN%` (an estimate). Do not
