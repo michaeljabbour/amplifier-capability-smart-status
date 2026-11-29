@@ -18,6 +18,23 @@
   board renders byte for byte the same.
 - Fixed the Pyright errors (`Path | None` passed where `Path` was expected; the
   tests' unresolved import).
+- UX review pass (`review/ux-pass`):
+  - Installer detects Antigravity's `~/.gemini/config/skills/` folder, tidies
+    installer-created empty `skills/` folders on `uninstall`, and normalizes
+    `PATH` checks.
+  - Install one-liner in `README.md` and `docs/INSTALL.md` no longer swallows
+    `git clone` errors; `README.md` opens with the project promise above the
+    install block.
+  - `status set` validates `--percent` (rejects non-numeric values instead of
+    silently writing `0`), applies `--clear-evidence` / `--unblock` /
+    `--done-waiting` before setting replacement values, rejects blank track
+    names, and adds `-p`, `-s`, `-o`, `-e` short flags.
+  - `skills/status/SKILL.md` separates on-demand status requests from silent
+    checkpoint checks (`STATUS due && STATUS show`) and reminds agents to mark
+    finished tracks `--inactive`.
+  - Fixed `behaviors/status.yaml` hook module `source:` to a valid `git+https`
+    subdirectory URI, synced `adapters/amplifier/module/pyproject.toml` to
+    `0.2.0`, and removed stale `adapters/amplifier/bundle.md`.
 
 ## 0.1.0 (2026-11-29)
 

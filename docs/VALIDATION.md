@@ -8,13 +8,14 @@ Public source at https://github.com/michaeljabbour/amplifier-capability-status
 
 | Check | Command | Result | Date |
 | --- | --- | --- | --- |
-| Unit tests | `python3 -m unittest discover -s tests` | 37 passed (33 core incl. golden and entry points, 4 install) | 2026-11-29 |
+| Unit tests | `python3 -m unittest discover -s tests` | 40 passed (34 core incl. golden, entry points and `set` validation, 6 install incl. Antigravity discovery and parent cleanup) | 2026-11-29 |
 | Golden output (15 cases from 0.1.0) | `python3 tests/golden_cases.py` | all identical (golden captured from 0.1.0 `status.py` at db80450; only the JSON `version` value is masked) | 2026-11-29 |
 | Type check | `pyright` | 0 errors (was 17), pyright 1.1.410, pythonVersion 3.11 | 2026-11-29 |
-| Install round trip (temp HOME) | `tests/test_install.py` | 4 passed: install, rerun unchanged, edited file refused, foreign dest refused, uninstall clean | 2026-11-29 |
+| Install round trip (temp HOME) | `tests/test_install.py` | 6 passed: install, rerun unchanged, edited file refused, foreign dest refused, Antigravity `~/.gemini/config/skills` discovery, uninstall clean (tidies created `skills/` only) | 2026-11-29 |
 | Installed check | `python3 scripts/capability.py check` | 7 PASS lines in a temp HOME with `~/.claude` and `~/.codex` | 2026-11-29 |
 | Verify after install | `status --version`; `status init && status show` in a temp dir | `0.2.0`; board rendered; `install-hooks --harness claude-code` from the installed copy pointed hooks and the copied skill at the installed launcher | 2026-11-29 |
 | Runs without git and gh | CLI tests with PATH emptied | covered by `CliTests` (no git, no gh on PATH) | 2026-11-29 |
+| Antigravity global skill discovery | Inspected live Antigravity session `<skills>` list and built-in `agy-customizations/SKILL.md` | Verified: Antigravity discovers global skills from `~/.gemini/config/skills/` and `~/.agents/skills/`, **not** `~/.gemini/skills/`. Installer updated to target `~/.gemini/config/skills/` when `~/.gemini/config` exists. Live invocation of the installed `status` skill inside Antigravity: not measured. | 2026-11-29 |
 
 ## Verified versus unverified
 
@@ -23,7 +24,8 @@ Public source at https://github.com/michaeljabbour/amplifier-capability-status
 | CLI and library | Verified by unit, golden and CLI tests; `python3 -m amplifier_capability_status` and `status.py` both work. |
 | Installer (install / rerun unchanged / check / uninstall) | Verified by hand: install, rerun `unchanged`, verify, check, uninstall then `nothing to uninstall`, no files left in the temp HOME. Not yet run against the real HOME. |
 | Claude Code plugin and hooks | Unverified in a live session; hook output covered by unit and golden tests only. |
-| Amplifier bundle, behavior and hook module | Unverified: not loaded in a live Amplifier session. The `status:adapters/amplifier/module` source form in `behaviors/status.yaml` is untested. |
+| Amplifier bundle, behavior and hook module | Unverified: not loaded in a live Amplifier session. `behaviors/status.yaml` module `source:` updated from `status:adapters/amplifier/module` to `git+https://github.com/michaeljabbour/amplifier-capability-status@main#subdirectory=adapters/amplifier/module`; live resolution not measured. |
+| Antigravity | Global skill discovery paths verified (`~/.gemini/config/skills/` and `~/.agents/skills/`; `~/.gemini/skills/` is not scanned). Live activation of the installed `status` skill: not measured. |
 | Codex, OpenCode, Gemini CLI | Unverified: through the skill folder and the AGENTS.md text only. |
 | git post-commit hook | Covered by one real-git unit test (commit trigger); the installed hook script itself was not exercised. |
 | PR and CI triggers | Unit tests with synthetic gh data only; never run against a real repository's gh output. |
