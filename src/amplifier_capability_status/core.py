@@ -23,12 +23,14 @@ import sys
 import time
 from pathlib import Path
 
+from . import history as H
+
 try:
     import tomllib
 except ModuleNotFoundError:  # Python < 3.11
     tomllib = None
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 STATUS_FILE = "STATUS.md"
 STATE_DIR = ".status"
 STATE_FILE = "state.json"
@@ -622,6 +624,187 @@ def as_json(root: Path, doc: dict, state: dict, git, gh, now: float, reasons) ->
     }
 
 
+# ------------------------------------------------------------- history ----
+
+def _git_ok() -> bool:
+    return not os.environ.get("STATUS_NO_GIT") and shutil.which("git") is not None
+
+
+def _runner(root: Path) -> H.Runner:
+    """Run git (and gh) in the project; None when unavailable, like every other signal."""
+    def run(cmd: list[str]) -> str | None:
+        if cmd[0] == "git" and not _git_ok():
+            return None
+        return _run(cmd, root, timeout=10)
+    return run
+
+
+def _head(root: Path, git: dict | None) -> str | None:
+    if git and git.get("head"):
+        return git["head"]
+    return ((_runner(root)(["git", "rev-parse", "HEAD"]) or "").strip() or None)
+
+
+def _record(root: Path, doc: dict, now: float, git: dict | None = None) -> None:
+    """Append a history line when the tracked state changed. Silent; never fails the command."""
+    try:
+        H.record_report(root, doc["tracks"], now, _head(root, git))
+    except Exception:  # noqa: BLE001 - history is a by-product of a report, never a blocker
+        pass
+
+
+def _name_width(names: list[str]) -> int:
+    return max([33] + [len(fit(n, NAME_MAX)) for n in names]) + 2
+
+
+def _git_status_md(root: Path, rev: str) -> dict | None:
+    text = _runner(root)(["git", "show", f"{rev}:./{STATUS_FILE}"])
+    if not text:
+        return None
+    try:
+        return parse_status(text)[0]
+    except StatusError:
+        return None
+
+
+def _resolve(root: Path, records: list[dict], point: str) -> dict:
+    try:
+        return H.resolve(records, point, _runner(root))
+    except ValueError as e:
+        raise StatusError(str(e)) from None
+
+
+def _state_for(root: Path, records: list[dict], point: str) -> tuple[dict, str]:
+    """Tracked state at a point: replayed history, else STATUS.md as committed then."""
+    where = _resolve(root, records, point)
+    state, used = H.state_at(records, where)
+    if used:
+        return state, where["label"]
+    if where.get("rev"):
+        old = _git_status_md(root, where["rev"])
+        if old is not None:
+            return H.snapshot(old["tracks"]), f"{where['label']} (git show {where['rev'][:7]}:{STATUS_FILE})"
+    raise StatusError(f"nothing recorded at or before {point}: no history line and no committed {STATUS_FILE}")
+
+
+def cmd_show_at(args, root: Path, doc: dict) -> int:
+    records = H.read(root)
+    where = _resolve(root, records, args.at)
+    state, used = H.state_at(records, where)
+    title = doc["title"] or root.name
+    if used:
+        past = dict(doc, tracks=[normalize_track(t) for t in H.as_tracks(state)])
+        out = [f"STATUS  {title}  as of {where['label']}  (replayed from {used} record(s) in "
+               f"{H.HISTORY_DIR}/{H.HISTORY_FILE})", "", render_grid(past)]
+        blocked = [t["name"] for t in past["tracks"] if t["blocked_by"]]
+        waiting = [t["name"] for t in past["tracks"] if t["waiting_on_user"]]
+        out += ["", f"BLOCKED ({len(blocked)})"] + ([f"  {n}" for n in blocked] or ["  none"])
+        out += ["", f"WAITING ON YOU ({len(waiting)})"] + ([f"  {n}" for n in waiting] or ["  nothing"])
+        out += ["", "History keeps percent, state and the blocked/waiting flags; who and why are in "
+                f"{STATUS_FILE} at that commit."]
+        print("\n".join(out))
+        return 0
+    old = _git_status_md(root, where["rev"]) if where.get("rev") else None
+    if old is None:
+        raise StatusError(f"nothing recorded at or before {args.at}: no history line and no "
+                          f"committed {STATUS_FILE} (try `status backfill` for git-inferred events)")
+    print(f"STATUS  {old['title'] or title}  as of {where['label']}  (from git show "
+          f"{where['rev'][:7]}:{STATUS_FILE})\n\n" + render_board(old, None, None, None))
+    return 0
+
+
+def cmd_log(args) -> int:
+    root = _root(args)
+    lines = H.log_lines(H.read(root))
+    if args.limit:
+        lines = lines[-args.limit:]
+    print("\n".join(lines) if lines else
+          "no history yet: `status show` and `status set` record it; `status backfill` infers the past from git")
+    return 0
+
+
+def cmd_diff(args) -> int:
+    root = _root(args)
+    records = H.read(root)
+    a, la = _state_for(root, records, args.a)
+    if args.b:
+        b, lb = _state_for(root, records, args.b)
+    else:
+        doc, _ = load(root)
+        b, lb = H.snapshot(doc["tracks"]), "now"
+    sections = H.diff_states(a, b)
+    out = [f"STATUS DIFF  {la} → {lb}"]
+    for title, rows in sections.items():
+        if rows:
+            out += ["", f"{title} ({len(rows)})"] + [f"  {r}" for r in rows]
+    if len(out) == 1:
+        out.append("no tracked changes")
+    print("\n".join(out))
+    return 0
+
+
+def cmd_timeline(args) -> int:
+    root = _root(args)
+    doc, _ = load(root)
+    records = H.read(root)
+    names = [n for r in records for n in (r.get("c") or {})] + [t["name"] for t in doc["tracks"]]
+    print(f"STATUS TIMELINE  {doc['title'] or root.name}\n")
+    print("\n".join(H.timeline_lines(records, _name_width(names), args.width)))
+    return 0
+
+
+def _slug(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") or "milestone"
+
+
+def cmd_milestone(args) -> int:
+    root = _root(args)
+    doc, _ = load(root)
+    track = None
+    if args.track:
+        t = find_track(doc, args.track)
+        if t is None:
+            raise StatusError(f"no track '{args.track}'")
+        track = t["name"]
+    name = _text(args.name)
+    if not name:
+        raise StatusError("milestone name cannot be empty")
+    run = _runner(root)
+    tag = f"status/{_slug(name)}"
+    if args.tag:
+        if run(["git", "rev-parse", "--is-inside-work-tree"]) is None:
+            raise StatusError("--tag needs a git repository")
+        if run(["git", "rev-parse", "-q", "--verify", f"refs/tags/{tag}"]) is not None:
+            raise StatusError(f"tag {tag} already exists; choose another milestone name")
+    rec = H.record_milestone(root, doc["tracks"], now_ts(), _head(root, None), name, track)
+    if rec is None:
+        raise StatusError(f"could not write {H.HISTORY_DIR}/{H.HISTORY_FILE}")
+    print(f"milestone: {name}" + (f" [{track}]" if track else "") + f" at {rec.get('h') or 'no commit'}")
+    if args.tag:
+        if run(["git", "tag", tag]) is None:
+            raise StatusError(f"milestone recorded, but `git tag {tag}` failed")
+        print(f"tagged {tag}")
+    return 0
+
+
+def cmd_backfill(args) -> int:
+    root = _root(args)
+    doc, _ = load(root)
+    run = _runner(root)
+    if run(["git", "rev-parse", "--is-inside-work-tree"]) is None:
+        raise StatusError("backfill infers the past from git, and this is not a git repository")
+    use_gh = (bool(doc["due"].get("gh", True)) and not os.environ.get("STATUS_NO_GH")
+              and shutil.which("gh") is not None and bool((run(["git", "remote"]) or "").strip()))
+    added = H.backfill(root, run, now_ts(), use_gh)
+    for rec in added:
+        print(f"inferred  {H.when(rec['t'])}  {rec['n']}")
+    print(f"{len(added)} inferred event(s) added to {H.HISTORY_DIR}/{H.HISTORY_FILE}" if added else
+          "nothing to add: every inferred event is already recorded")
+    if not use_gh:
+        print("(merged PRs skipped: gh not available, disabled, or no remote)")
+    return 0
+
+
 # ------------------------------------------------------------ commands ----
 
 def _start(args) -> Path:
@@ -661,11 +844,15 @@ def _tokens(args) -> int:
 
 
 def cmd_show(args) -> int:
+    if getattr(args, "at", None):
+        root = _root(args)
+        return cmd_show_at(args, root, load(root)[0])
     root, doc, _, state, now, git, gh = _context(args, signals=not args.no_signals)
     reasons = due_reasons(root, doc, state, git, gh, now)
     print(render_full(root, doc, state, git, gh, now, reasons))
     if not args.no_mark:
         mark_reported(state, doc, git, gh, now)
+        _record(root, doc, now, git)
     save_state(root, state)
     return 0
 
@@ -788,6 +975,7 @@ def cmd_set(args) -> int:
             raise StatusError(f"no track '{args.track}'")
         doc["tracks"].remove(t)
         write_status(path, doc, body)
+        _record(root, doc, now_ts())
         print(f"removed {t['name']}")
         return 0
     if t is None:
@@ -821,6 +1009,7 @@ def cmd_set(args) -> int:
         t["name"] = new_name
     t["updated_at"] = iso(now_ts())
     write_status(path, doc, body)
+    _record(root, doc, now_ts())
     print(render_grid(doc))
     return 0
 
@@ -866,6 +1055,7 @@ def hook_result(root: Path, event: str, payload: dict) -> dict:
         result["report"] = render_full(root, doc, state, git, gh, now, reasons)
         result["instruction"] = PROMPT_INSTRUCTION.format(reasons="; ".join(reasons))
         mark_reported(state, doc, git, gh, now)
+        _record(root, doc, now, git)
     save_state(root, state)
     return result
 
@@ -1021,7 +1211,11 @@ def cmd_snippet(args) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="status", description="Project status board for any agent harness.")
+    p = argparse.ArgumentParser(
+        prog="status", description="Project status board for any agent harness.",
+        epilog="history: reports and milestones are appended to status/history.jsonl (commit it). "
+               "See `status show --at`, `status log`, `status diff`, `status timeline`, "
+               "`status milestone` and `status backfill`.")
     p.add_argument("-C", "--project", help="project directory (default: nearest STATUS.md upward)")
     p.add_argument("--version", action="version", version=VERSION)
     common = argparse.ArgumentParser(add_help=False)
@@ -1033,6 +1227,8 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("show", help="render the board (and record it as the last report)")
     s.add_argument("--no-mark", action="store_true", help="do not count this as a report")
     s.add_argument("--no-signals", action="store_true", help="skip git and gh")
+    s.add_argument("--at", metavar="WHEN",
+                   help="history: the board as of a date (YYYY-MM-DD), commit or milestone")
     s.set_defaults(fn=cmd_show)
 
     s = sub.add_parser("json", help="machine-readable board")
@@ -1094,6 +1290,28 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("snippet", help="print the AGENTS.md section")
     s.set_defaults(fn=cmd_snippet)
+
+    s = sub.add_parser("milestone", help="history: record a named milestone (optionally tag it)")
+    s.add_argument("name")
+    s.add_argument("--track", help="the track this milestone belongs to")
+    s.add_argument("--tag", action="store_true", help="also create the lightweight git tag status/<slug>")
+    s.set_defaults(fn=cmd_milestone)
+
+    s = sub.add_parser("log", help="history: compact timeline of reports, milestones and inferred events")
+    s.add_argument("-n", "--limit", type=int, default=0, help="only the last N lines")
+    s.set_defaults(fn=cmd_log)
+
+    s = sub.add_parser("diff", help="history: what moved, unblocked, was added or removed between two points")
+    s.add_argument("a", help="date (YYYY-MM-DD), commit or milestone")
+    s.add_argument("b", nargs="?", help="second point (default: now)")
+    s.set_defaults(fn=cmd_diff)
+
+    s = sub.add_parser("timeline", help="history: per-track progress sparkline")
+    s.add_argument("-w", "--width", type=int, default=40, help="most recent points to show")
+    s.set_defaults(fn=cmd_timeline)
+
+    s = sub.add_parser("backfill", help="history: infer events before the board from git (marked inferred)")
+    s.set_defaults(fn=cmd_backfill)
     return p
 
 

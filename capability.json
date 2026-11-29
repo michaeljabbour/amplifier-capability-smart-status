@@ -7,7 +7,7 @@
   "legacy_names": [
     "status-report"
   ],
-  "version": "0.2.0",
+  "version": "0.3.0",
   "version_basis": "Version recorded in CHANGELOG.md and the package; not a tagged release. Public source on GitHub; installs pin nothing beyond the checked-out revision, which the receipt records.",
   "kind": "tool",
   "kind_detail": "A deterministic tool (library + CLI + hook entry point) plus a portable method (Agent Skill) that tells the calling agent how to keep STATUS.md current. Not a Smart Tool: no model runs inside it. See docs/PLACEMENT.md.",
