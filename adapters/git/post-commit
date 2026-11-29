@@ -1,0 +1,9 @@
+#!/bin/sh
+# Optional git post-commit hook: print the status board when a report is due.
+# Copy to .git/hooks/post-commit and chmod +x, or run `status install-hooks --harness git --yes`.
+# Set STATUS_PY to the path of status.py if `status` is not on your PATH.
+cd "$(git rev-parse --show-toplevel)" || exit 0
+[ -f STATUS.md ] || exit 0
+if [ -n "$STATUS_PY" ]; then set -- python3 "$STATUS_PY"; else set -- status; fi
+"$@" due && "$@" show
+exit 0

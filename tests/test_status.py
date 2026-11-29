@@ -1,0 +1,375 @@
+"""Stdlib tests for status.py. Run: python3 -m unittest discover -s tests"""
+
+import io
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+import status as S  # noqa: E402
+
+SCRIPT = str(ROOT / "status.py")
+
+SAMPLE = """+++
+title = "Warp port"
+
+[due]
+every_commits = 2
+
+[[track]]
+name = "Plain terminal 0.4.0"
+percent = 90
+state = "Done; needs tablet test"
+evidence = "commit f0d1f70"
+
+[[track]]
+name = "Warp: compiles for Android"
+percent = "100%"
+state = "Done"
+evidence = ["CI run 42"]
+
+[[track]]
+name = "Warp: on your tablet"
+percent = 0
+waiting_on_user = "Install the APK"
+
+[[track]]
+name = "Warp: IME"
+percent = 30
+active = true
+owner = "agent:kbd"
+blocked_by = "upstream bug"
+unblocker = "maintainer"
+updated_at = 2026-11-01T00:00:00Z
++++
+
+notes
+"""
+
+GRID_SAMPLE = """+++
+title = "Warp port"
+[[track]]
+name = "Plain terminal 0.4.0"
+percent = 90
+state = "Done; needs tablet test"
+evidence = ["x"]
+[[track]]
+name = "Warp: compiles for Android"
+percent = 100
+state = "Done"
+evidence = ["x"]
+[[track]]
+name = "Warp: runs on emulator"
+percent = 75
+state = "Live now on your screen"
+evidence = ["x"]
+[[track]]
+name = "Warp: keyboard (Ctrl/Esc, IME)"
+percent = 30
+state = "Next up"
+evidence = ["x"]
+[[track]]
+name = "Warp: on your tablet"
+percent = 0
+state = "Waiting on you"
+evidence = ["x"]
++++
+"""
+
+EXPECTED_GRID = """\
+TRACK                              PROGRESS                 STATE
+Plain terminal 0.4.0               █████████░  90%          Done; needs tablet test
+Warp: compiles for Android         ██████████ 100%          Done
+Warp: runs on emulator             ████████░░  75%          Live now on your screen
+Warp: keyboard (Ctrl/Esc, IME)     ███░░░░░░░  30%          Next up
+Warp: on your tablet               ░░░░░░░░░░   0%          Waiting on you
+WARP PORT OVERALL                  ██████░░░░  59%"""
+
+NOW = 1_800_000_000.0
+
+
+def doc_of(text=SAMPLE):
+    return S.parse_status(text)[0]
+
+
+class ParseTests(unittest.TestCase):
+    def test_fields_normalized(self):
+        d = doc_of()
+        self.assertEqual(d["title"], "Warp port")
+        self.assertEqual(len(d["tracks"]), 4)
+        t0, t1, t2, t3 = d["tracks"]
+        self.assertEqual(t0["evidence"], ["commit f0d1f70"])  # string becomes list
+        self.assertEqual(t1["percent"], 100)                   # "100%" accepted
+        self.assertEqual(t2["waiting_on_user"], "Install the APK")
+        self.assertTrue(t3["active"])
+        self.assertEqual(t3["updated_at"], "2026-11-01T00:00:00Z")  # TOML datetime accepted
+        self.assertEqual(d["due"]["every_commits"], 2)
+        self.assertEqual(d["due"]["every_minutes"], 30)        # defaults merged
+
+    def test_percent_clamped(self):
+        d = doc_of('+++\n[[track]]\nname="a"\npercent=150\n[[track]]\nname="b"\npercent=-3\n+++\n')
+        self.assertEqual([t["percent"] for t in d["tracks"]], [100, 0])
+
+    def test_missing_front_matter(self):
+        with self.assertRaises(S.StatusError):
+            S.parse_status("# just markdown\n")
+
+    def test_bad_toml_is_friendly(self):
+        with self.assertRaises(S.StatusError) as cm:
+            S.parse_status("+++\nname = \n+++\n")
+        self.assertIn("not valid TOML", str(cm.exception))
+
+    def test_empty_front_matter(self):
+        d, body = S.parse_status("+++\n+++\nhello\n")
+        self.assertEqual(d["tracks"], [])
+        self.assertEqual(body, "hello\n")
+
+    def test_roundtrip_keeps_data_and_body(self):
+        d, body = S.parse_status(SAMPLE)
+        d["tracks"][0]["state"] = 'quote " and \\ backslash'
+        d["custom"] = "kept"
+        d2, body2 = S.parse_status(S.dump_front(d) + body)
+        self.assertEqual(d2["tracks"][0]["state"], 'quote " and \\ backslash')
+        self.assertEqual(d2["custom"], "kept")
+        self.assertEqual([t["name"] for t in d2["tracks"]], [t["name"] for t in d["tracks"]])
+        self.assertEqual(d2["due"]["every_commits"], 2)
+        self.assertEqual(body2, body)
+
+    def test_newlines_in_values_flattened(self):
+        d = doc_of('+++\n[[track]]\nname = "a\\nb"\n+++\n')
+        self.assertEqual(d["tracks"][0]["name"], "a b")
+
+
+class RenderTests(unittest.TestCase):
+    def test_bars(self):
+        self.assertEqual(S.bar(0), "░" * 10)
+        self.assertEqual(S.bar(100), "█" * 10)
+        self.assertEqual(S.bar(75), "█" * 8 + "░" * 2)
+        self.assertEqual(S.bar(99), "█" * 9 + "░")  # never looks finished early
+        for p in range(101):
+            self.assertEqual(len(S.bar(p)), 10)
+
+    def test_grid_matches_reference_style(self):
+        lines = [l for l in S.render_grid(doc_of(GRID_SAMPLE)).splitlines() if not l.startswith("─")]
+        self.assertEqual("\n".join(lines), EXPECTED_GRID)
+
+    def test_alignment_with_estimates_and_long_names(self):
+        text = ('+++\n[[track]]\nname = "' + "x" * 80 + '"\npercent = 100\n'
+                '[[track]]\nname = "short"\npercent = 0\nstate = "' + "s" * 90 + '"\n+++\n')
+        grid = S.render_grid(doc_of(text)).splitlines()
+        rows = [l for l in grid if "█" in l or "░" in l]
+        bar_cols = {l.index(next(c for c in l if c in "█░")) for l in rows}
+        self.assertEqual(len(bar_cols), 1, grid)                 # bars aligned
+        self.assertIn("…", rows[0])                             # long name truncated
+        self.assertIn("~100%", rows[0])                         # no evidence: estimate
+        self.assertIn(" ~0%", rows[1])
+        self.assertLessEqual(len(rows[1]), S.NAME_MAX + 2 + 25 + S.STATE_MAX)  # long state truncated
+        self.assertTrue(grid[-1].startswith("~ = estimate"))
+
+    def test_sections(self):
+        out = S.render_sections(doc_of(), None, None, NOW)
+        self.assertIn("RUNNING IN PARALLEL (1)", out)
+        self.assertIn("agent:kbd", out)
+        self.assertIn("BLOCKED (1)", out)
+        self.assertIn("on: upstream bug", out)
+        self.assertIn("unblock: maintainer", out)
+        self.assertIn("WAITING ON YOU (1)", out)
+        self.assertIn("Install the APK", out)
+        self.assertIn("none (percent is an estimate)", out)
+
+    def test_empty_doc_renders(self):
+        out = S.render_board(doc_of("+++\n+++\n"), None, None, NOW)
+        self.assertIn("no tracks yet", out)
+        self.assertIn("OVERALL", out)
+
+    def test_stale(self):
+        stale = S.stale_tracks(doc_of(), S.parse_time("2026-11-03T00:00:00Z"))
+        self.assertEqual([t["name"] for t, _ in stale], ["Warp: IME"])
+
+
+class DueTests(unittest.TestCase):
+    def setUp(self):
+        self.doc = doc_of()
+        self.state = {}
+        S.mark_reported(self.state, self.doc, {"head": "abc"}, None, NOW)
+
+    def due(self, git=None, gh=None, now=NOW + 60):
+        return S.due_reasons(None, self.doc, self.state, git, gh, now)
+
+    def test_first_report_is_due(self):
+        self.assertEqual(S.due_reasons(None, self.doc, {}, None, None, NOW), ["no report yet"])
+
+    def test_quiet_right_after_report(self):
+        self.assertEqual(self.due(), [])
+
+    def test_time_needs_activity(self):
+        self.assertEqual(self.due(now=NOW + 3600), [])           # idle: no nagging
+        S.tick(self.state, NOW + 10)
+        self.assertIn("60 min since last report", self.due(now=NOW + 3600))
+
+    def test_commits(self):
+        self.assertEqual(self.due(git={"commits_since": 1}), [])
+        self.assertIn("2 commits since last report", self.due(git={"commits_since": 2}))
+
+    def test_turns_and_tokens(self):
+        for _ in range(9):
+            S.tick(self.state, NOW)
+        self.assertEqual(self.due(), [])
+        S.tick(self.state, NOW, tokens=100_000)
+        r = self.due()
+        self.assertIn("10 turns since last report", r)
+        self.assertIn("100,000 tokens since last report", r)
+
+    def test_new_blocker_and_waiting(self):
+        self.doc["tracks"][0]["waiting_on_user"] = "Approve the release: now"
+        r = self.due()
+        self.assertEqual(r, ["newly blocked or waiting on you: Plain terminal 0.4.0"])
+        S.mark_reported(self.state, self.doc, None, None, NOW + 60)
+        self.assertEqual(self.due(now=NOW + 120), [])            # surfaced once
+
+    def test_prs_and_ci(self):
+        gh0 = {"prs": [{"number": 1, "state": "OPEN"}],
+               "runs": [{"databaseId": 7, "status": "completed", "conclusion": "success",
+                         "updatedAt": "2020-01-01T00:00:00Z"}]}
+        S.mark_reported(self.state, self.doc, None, gh0, NOW)
+        self.assertEqual(self.due(gh=gh0), [])
+        gh1 = {"prs": [{"number": 1, "state": "MERGED"}, {"number": 2, "state": "OPEN"}],
+               "runs": gh0["runs"] + [{"databaseId": 8, "status": "completed", "conclusion": "failure",
+                                       "workflowName": "build", "updatedAt": S.iso(NOW + 30)}]}
+        r = self.due(gh=gh1)
+        self.assertIn("PR #1 merged", r)
+        self.assertIn("PR #2 opened", r)
+        self.assertIn("CI finished: build (failure)", r)
+
+    def test_no_gh_baseline_means_no_pr_trigger(self):
+        gh = {"prs": [{"number": 5, "state": "OPEN"}], "runs": []}
+        self.assertEqual(self.due(gh=gh), [])
+
+    def test_triggers_can_be_disabled(self):
+        self.doc["due"].update(every_commits=0, every_turns=0)
+        for _ in range(50):
+            S.tick(self.state, NOW)
+        self.assertEqual(self.due(git={"commits_since": 99}), [])
+
+    def test_mark_resets_counters(self):
+        S.tick(self.state, NOW, tokens=5)
+        S.mark_reported(self.state, self.doc, None, None, NOW)
+        self.assertEqual((self.state["turns"], self.state["tokens"]), (0, 0))
+
+
+def run_cli(args, cwd, env_extra=None, stdin=""):
+    env = dict(os.environ, **(env_extra or {}))
+    return subprocess.run([sys.executable, SCRIPT, *args], cwd=cwd, capture_output=True,
+                          text=True, env=env, input=stdin)
+
+
+class CliTests(unittest.TestCase):
+    """End to end, with PATH emptied so neither git nor gh exists."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        self.env = {"PATH": str(self.dir / "nobin")}
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def cli(self, *args, stdin=""):
+        return run_cli(list(args), self.dir, self.env, stdin)
+
+    def test_no_git_no_gh_flow(self):
+        r = self.cli("init", "--title", "Demo")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn(".status/", (self.dir / ".gitignore").read_text())
+        self.assertEqual(self.cli("set", "First track", "--remove").returncode, 0)
+        r = self.cli("set", "API", "--percent", "40", "--state", "Building", "--active",
+                     "--owner", "agent:a", "--evidence", "commit 1")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.cli("set", "Deploy", "--waiting", "Approve prod")
+        self.assertEqual(self.cli("due").returncode, 0)          # never reported yet
+        r = self.cli("show")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("git: not available", r.stdout)
+        self.assertIn("gh: not used", r.stdout)
+        self.assertIn("WAITING ON YOU (1)", r.stdout)
+        self.assertEqual(self.cli("due").returncode, 1)          # show counted as a report
+        data = json.loads(self.cli("json").stdout)
+        self.assertEqual(data["overall"]["percent"], 20)
+        self.assertEqual(data["waiting_on_user"][0]["track"], "Deploy")
+        self.assertIsNone(data["signals"]["git"])
+        body = (self.dir / "STATUS.md").read_text()
+        self.assertIn("API", body.split(S.BEGIN)[1])             # rendered block refreshed
+
+    def test_missing_status_file(self):
+        self.assertEqual(self.cli("due").returncode, 1)
+        r = self.cli("show")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("status init", r.stderr)
+
+    def test_claude_hook_never_breaks(self):
+        self.assertEqual(self.cli("hook", "claude-code", stdin="not json").returncode, 0)
+        r = self.cli("hook", "claude-code", stdin=json.dumps({"cwd": str(self.dir)}))
+        self.assertEqual((r.returncode, r.stdout), (0, ""))      # no STATUS.md: silent
+
+    def test_claude_hook_outputs(self):
+        self.cli("init")
+        payload = {"hook_event_name": "UserPromptSubmit", "cwd": str(self.dir)}
+        r = self.cli("hook", "claude-code", stdin=json.dumps(payload))
+        self.assertIn("[status] A project status report is due", r.stdout)   # plain text context
+        self.cli("set", "X", "--blocked-by", "keys")
+        payload["hook_event_name"] = "Stop"
+        r = self.cli("hook", "claude-code", stdin=json.dumps(payload))
+        self.assertIn("BLOCKED (1)", json.loads(r.stdout)["systemMessage"])
+        self.assertEqual(self.cli("hook", "claude-code", stdin=json.dumps(payload)).stdout, "")
+
+    def test_json_hook(self):
+        self.cli("init")
+        r = self.cli("hook", "json", "--event", "turn", "--tokens", "5")
+        data = json.loads(r.stdout)
+        self.assertTrue(data["due"])
+        self.assertIn("TRACK", data["report"])
+
+    def test_install_hooks_prints_before_writing(self):
+        self.cli("init")
+        r = self.cli("install-hooks", "--harness", "claude-code")
+        self.assertIn("Nothing written", r.stdout)
+        self.assertFalse((self.dir / ".claude").exists())
+        r = self.cli("install-hooks", "--harness", "claude-code", "--yes")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        settings = json.loads((self.dir / ".claude" / "settings.local.json").read_text())
+        self.assertEqual(set(settings["hooks"]), {"UserPromptSubmit", "Stop"})
+        self.assertTrue((self.dir / ".claude" / "skills" / "status-report" / "SKILL.md").exists())
+        self.assertIn("already installed", self.cli("install-hooks", "--harness", "claude-code").stdout)
+
+
+class GitTests(unittest.TestCase):
+    @unittest.skipUnless(S.shutil.which("git"), "git not installed")
+    def test_commit_trigger_with_real_git(self):
+        with tempfile.TemporaryDirectory() as d:
+            env = {"STATUS_NO_GH": "1", "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid",
+                   "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.invalid"}
+            g = lambda *a: subprocess.run(["git", *a], cwd=d, capture_output=True, env=dict(os.environ, **env))
+            g("init", "-q")
+            g("commit", "-q", "--allow-empty", "-m", "0")
+            run_cli(["init"], d, env)
+            run_cli(["show"], d, env)
+            for i in range(3):
+                g("commit", "-q", "--allow-empty", "-m", str(i))
+            r = run_cli(["due", "-v"], d, env)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("3 commits since last report", r.stderr)
+
+
+class DocsTests(unittest.TestCase):
+    def test_readme_carries_agents_snippet(self):
+        self.assertIn(S.AGENTS_SNIPPET, (ROOT / "README.md").read_text())
+
+
+if __name__ == "__main__":
+    unittest.main()
