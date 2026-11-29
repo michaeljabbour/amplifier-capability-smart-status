@@ -51,10 +51,11 @@ updated_at = "2026-11-29T17:39:43Z"
 
 [[track]]
 name = "Publish 0.3.0"
-percent = 0
-state = "After history, benchmark, check"
+percent = 100
+state = "Live"
 owner = "agent:claude"
-updated_at = "2026-11-29T17:29:34Z"
+evidence = ["commit 925b29a", "Pages deployed; install upgraded to 0.3.0"]
+updated_at = "2026-11-29T17:42:28Z"
 +++
 
 # Status
@@ -72,10 +73,9 @@ Board proposals A-C                  ██████████ 100%        
 Live harness validation              ██████████ 100%          Done: 4 harnesses; Gemini, Amplifier not measur…
 Publish: GitHub + Pages              ██████████ 100%          Live
 History & time travel (0.3.0)        ██████████ 100%          Merged
-Publish 0.3.0                        ░░░░░░░░░░  ~0%          After history, benchmark, check
+Publish 0.3.0                        ██████████ 100%          Live
 ────────────────────────────────────────────────────────────────────────────────────────────
-AMPLIFIER-CAPABILITY-STATUS OVERALL  █████████░ ~86%
-~ = estimate: no evidence linked for that track
+AMPLIFIER-CAPABILITY-STATUS OVERALL  ██████████ 100%
 
 WAITING ON YOU (0)
   nothing
@@ -93,6 +93,6 @@ EVIDENCE
   Live harness validation             2026-11-29 headless: Claude Code, Codex, OpenCode showed the board; Antigravity discovered & invoked 2026-11-29
   Publish: GitHub + Pages             commit 3145090; Pages live 2026-11-29
   History & time travel (0.3.0)       commit 3e38a5f; 62 tests, golden identical
-  (1 track has no evidence yet; shown as ~ estimates)
+  Publish 0.3.0                       commit 925b29a; Pages deployed; install upgraded to 0.3.0
 ```
 <!-- status:end -->

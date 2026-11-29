@@ -2,3 +2,5 @@
 {"v":1,"t":1795973983,"h":"c0a7321","k":"r","c":{"0.2.0 reshape & placement":{"p":100,"s":"Done","b":0,"w":0,"e":1},"UX & capability review pass":{"p":100,"s":"Merged and published","b":0,"w":0,"e":1},"Board proposals A-C":{"p":90,"s":"Approved; applied on branch, not pushed","b":0,"w":0,"e":1},"Live harness validation":{"p":100,"s":"Done: 4 harnesses; Gemini, Amplifier not measured","b":0,"w":0,"e":1},"Publish: GitHub + Pages":{"p":100,"s":"Live","b":0,"w":0,"e":1},"History & time travel (0.3.0)":{"p":100,"s":"Merged","b":0,"w":0,"e":1},"Publish 0.3.0":{"p":0,"s":"After history, benchmark, check","b":0,"w":0,"e":0}}}
 {"v":1,"t":1795973983,"h":"c0a7321","k":"r","c":{"Board proposals A-C":{"p":100,"s":"Merged"}}}
 {"v":1,"t":1795973984,"h":"c0a7321","k":"m","n":"0.3.0 merged"}
+{"v":1,"t":1795974148,"h":"925b29a","k":"r","c":{"Publish 0.3.0":{"p":100,"s":"Live","e":1}}}
+{"v":1,"t":1795974148,"h":"925b29a","k":"m","n":"0.3.0 published"}
