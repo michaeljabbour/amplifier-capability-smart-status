@@ -8,7 +8,7 @@
     "status-report"
   ],
   "version": "0.2.0",
-  "version_basis": "Local working version recorded in CHANGELOG.md; not a published tag or package release. The repository is local only (no remote).",
+  "version_basis": "Version recorded in CHANGELOG.md and the package; not a tagged release. Public source on GitHub; installs pin nothing beyond the checked-out revision, which the receipt records.",
   "kind": "tool",
   "kind_detail": "A deterministic tool (library + CLI + hook entry point) plus a portable method (Agent Skill) that tells the calling agent how to keep STATUS.md current. Not a Smart Tool: no model runs inside it. See docs/PLACEMENT.md.",
   "promise": "Keep one plain STATUS.md per project and show its progress grid, parallel work, blockers and what waits on the user whenever a report is due, in any agent harness.",
@@ -16,9 +16,16 @@
     "document": "docs/PLACEMENT.md",
     "shape": "Skill over a deterministic Tool",
     "rung": 2,
-    "need": [1, 0, 0, 2],
+    "need": [
+      1,
+      0,
+      0,
+      2
+    ],
     "ceiling": 6,
-    "failed_gates": ["G4"]
+    "failed_gates": [
+      "G4"
+    ]
   },
   "engine": "None",
   "engine_components": {
@@ -37,15 +44,37 @@
   "portable_method": {
     "name": "status",
     "path": "skills/status",
-    "include": ["."],
+    "include": [
+      "."
+    ],
     "contract": "Agent Skills directory. The caller applies the method; the installer adds the stdlib package beside it so `scripts/status` runs without a separate install. No independent execution loop is installed."
   },
   "interfaces": {
     "cli": {
       "command": "status",
-      "entrypoints": ["status", "python3 status.py", "python3 <skill-dir>/scripts/status"],
-      "commands": ["show", "init", "set", "due", "json", "watch", "tick", "sync", "hook", "install-hooks", "snippet"],
-      "exit_codes": {"0": "ok (for `due`: a report is due)", "1": "`due`: not due", "2": "usage or STATUS.md error"}
+      "entrypoints": [
+        "status",
+        "python3 status.py",
+        "python3 <skill-dir>/scripts/status"
+      ],
+      "commands": [
+        "show",
+        "init",
+        "set",
+        "due",
+        "json",
+        "watch",
+        "tick",
+        "sync",
+        "hook",
+        "install-hooks",
+        "snippet"
+      ],
+      "exit_codes": {
+        "0": "ok (for `due`: a report is due)",
+        "1": "`due`: not due",
+        "2": "usage or STATUS.md error"
+      }
     },
     "library": {
       "import": "amplifier_capability_status",
@@ -91,8 +120,13 @@
     "docs/VALIDATION.md"
   ],
   "dependencies": {
-    "required": ["python>=3.11"],
-    "optional": ["git", "gh (read-only, signed in)"]
+    "required": [
+      "python>=3.11"
+    ],
+    "optional": [
+      "git",
+      "gh (read-only, signed in)"
+    ]
   },
   "permissions": {
     "installation": {
@@ -122,12 +156,13 @@
     "secret_names": []
   },
   "dataflow": {
-    "installation": "Copies files from the local checkout into local folders. No network, nothing transmitted.",
+    "installation": "The one-line install clones or fast-forwards the public repository with git (network), then the installer copies files from that checkout into local folders. The installer itself makes no network calls and transmits nothing.",
     "runtime": "Reads STATUS.md, local git metadata and (optionally) gh's PR and CI listings; prints text to stdout. Nothing is sent anywhere.",
     "host_injection": "Hooks place the rendered board into the host agent's context or show it to the user."
   },
   "source_policy": {
-    "revision": "Installs the current working tree of the checkout it is run from. No Git pin or published release yet.",
-    "publication": "Unpublished. Local repository with no remote; no public URL is claimed."
-  }
+    "revision": "Installs the working tree of the checkout it is run from and records its Git revision in each receipt. No release tags yet.",
+    "publication": "Public source at https://github.com/michaeljabbour/amplifier-capability-status since 2026-11-29. No users or outside usefulness are claimed."
+  },
+  "repository_url": "https://github.com/michaeljabbour/amplifier-capability-status"
 }

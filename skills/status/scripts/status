@@ -4,8 +4,21 @@
 Installed: amplifier_capability_status/ sits beside this file.
 In the repository: it lives in <repo>/src/.
 """
+import os
+import shutil
 import sys
 from pathlib import Path
+
+if sys.version_info < (3, 11) and not os.environ.get("STATUS_REEXEC"):
+    # e.g. macOS /usr/bin/python3 is 3.9: re-run once under a newer one
+    os.environ["STATUS_REEXEC"] = "1"
+    for name in [f"python3.{m}" for m in range(20, 10, -1)] + ["/opt/homebrew/bin/python3",
+                                                                "/usr/local/bin/python3"]:
+        exe = shutil.which(name)
+        if exe and os.path.realpath(exe) != os.path.realpath(sys.executable):
+            os.execv(exe, [exe, __file__, *sys.argv[1:]])
+if sys.version_info < (3, 11):
+    sys.exit(f"status needs Python 3.11 or newer; this is {sys.version.split()[0]}")
 
 here = Path(__file__).resolve().parent
 for candidate in (here, here.parent.parent.parent / "src"):

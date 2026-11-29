@@ -70,6 +70,26 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(list((self.home / ".claude" / "skills").iterdir()), [])
         self.assertIn("nothing to uninstall", self.run_installer("uninstall").stdout)
 
+    def test_launcher_pins_a_new_enough_python(self):
+        """A python3 < 3.11 first on PATH (macOS /usr/bin/python3) must not break `status`."""
+        self.assertEqual(self.run_installer("install").returncode, 0)
+        text = (self.bin / "status").read_text()
+        self.assertNotIn("exec python3 ", text)
+        exe = text.split('exec "', 1)[1].split('"', 1)[0]
+        self.assertTrue(Path(exe).is_absolute(), exe)
+        old = self.home / "oldbin"
+        old.mkdir()
+        fake = old / "python3"  # a stand-in for an old interpreter that cannot run status
+        fake.write_text("#!/bin/sh\necho 'old python' >&2\nexit 1\n")
+        fake.chmod(0o755)
+        env = dict(self.env, PATH=os.pathsep.join([str(old), str(self.bin), self.env["PATH"]]))
+        with tempfile.TemporaryDirectory() as proj:
+            for args in (["init", "--title", "Py"], ["show", "--no-signals", "--no-mark"]):
+                r = subprocess.run([str(self.bin / "status"), *args], cwd=proj, capture_output=True,
+                                   text=True, env=env)
+                self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("PY OVERALL", r.stdout)
+
     def test_refuses_foreign_destination_and_launcher(self):
         foreign = self.home / "skills" / "status"
         foreign.mkdir(parents=True)

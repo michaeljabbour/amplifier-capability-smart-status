@@ -12,10 +12,10 @@ From a checkout of this repository:
 python3 scripts/capability.py install
 ```
 
-Once the repository is published (it is local only today):
+From GitHub (safe to rerun; it also updates an existing install):
 
 ```sh
-git clone https://github.com/michaeljabbour/amplifier-capability-status ~/.local/share/amplifier-capability-status && python3 ~/.local/share/amplifier-capability-status/scripts/capability.py install
+git clone -q https://github.com/michaeljabbour/amplifier-capability-status ~/.local/share/amplifier-capability-status 2>/dev/null; git -C ~/.local/share/amplifier-capability-status pull -q --ff-only && python3 ~/.local/share/amplifier-capability-status/scripts/capability.py install
 ```
 
 Run it again whenever you like. An identical rerun prints `unchanged` for

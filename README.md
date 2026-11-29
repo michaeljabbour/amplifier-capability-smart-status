@@ -5,7 +5,7 @@
 Needs git and Python 3.11+. One line, safe to rerun (a rerun reports "unchanged"):
 
 ```sh
-git clone https://github.com/michaeljabbour/amplifier-capability-status ~/.local/share/amplifier-capability-status && python3 ~/.local/share/amplifier-capability-status/scripts/capability.py install
+git clone -q https://github.com/michaeljabbour/amplifier-capability-status ~/.local/share/amplifier-capability-status 2>/dev/null; git -C ~/.local/share/amplifier-capability-status pull -q --ff-only && python3 ~/.local/share/amplifier-capability-status/scripts/capability.py install
 ```
 
 From an existing checkout: `python3 scripts/capability.py install`. It copies
@@ -19,7 +19,7 @@ settings.
 - **Uninstall:** `python3 ~/.local/share/amplifier-capability-status/scripts/capability.py uninstall`
   (removes only what install wrote)
 
-The repository is not published yet; until it is, use the checkout line.
+The same line updates an existing install: it pulls, then reinstalls only what changed.
 Details: [docs/INSTALL.md](docs/INSTALL.md).
 
 A project status board for any agent harness. One plain file (`STATUS.md`)

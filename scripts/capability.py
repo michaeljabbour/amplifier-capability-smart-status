@@ -6,7 +6,10 @@
     python3 scripts/capability.py uninstall    # remove only what install wrote
     python3 scripts/capability.py plan         # show what install would write
 
-Python 3.11+ standard library only. No network. Writes only into the skill
+The installer itself runs on any python3 (3.9+); it finds a Python 3.11+ for
+the installed command and writes that interpreter's absolute path into the
+launcher, so an older system python3 earlier on PATH cannot break it.
+Standard library only. No network. Writes only into the skill
 folders it lists and one launcher (default ~/.local/bin/status). Never edits a
 harness's settings files.
 """
@@ -35,6 +38,32 @@ NEXT = "Next: {bin} --version, then in a project: {bin} init && {bin} show"
 
 class InstallError(Exception):
     pass
+
+
+# -------------------------------------------------------------- python ----
+
+PY_OK = "import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)"
+
+
+def find_python() -> str:
+    """Absolute path of a Python 3.11+ to run the installed command with."""
+    if sys.version_info >= (3, 11):
+        return str(Path(sys.executable).resolve())
+    seen = set()
+    names = [f"python3.{m}" for m in range(20, 10, -1)] + ["python3"]
+    paths = [shutil.which(n) for n in names] + ["/opt/homebrew/bin/python3", "/usr/local/bin/python3"]
+    for c in paths:
+        if not c or c in seen or not os.access(c, os.X_OK):
+            continue
+        seen.add(c)
+        try:
+            if subprocess.run([c, "-c", PY_OK], capture_output=True, timeout=20).returncode == 0:
+                return str(Path(c).resolve())
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+    raise InstallError(f"status needs Python 3.11 or newer; this is {sys.version.split()[0]} and no "
+                       "python3.11+ was found on PATH. Install one (e.g. `brew install python` or "
+                       "`uv python install 3.12`) and rerun.")
 
 
 # ------------------------------------------------------------- payload ----
@@ -138,9 +167,9 @@ def missing_files(target: Path, receipt: dict) -> list[str]:
     return [rel for rel in (receipt.get("files") or {}) if not (target / rel).is_file()]
 
 
-def launcher_text(target: Path) -> str:
+def launcher_text(target: Path, python: str) -> str:
     return (f"#!/bin/sh\n{MARKER}\n# Safe to delete; `scripts/capability.py uninstall` removes it.\n"
-            f'exec python3 "{target / "scripts" / "status"}" "$@"\n')
+            f'exec "{python}" "{target / "scripts" / "status"}" "$@"\n')
 
 
 # ------------------------------------------------------------ commands ----
@@ -210,7 +239,8 @@ def cmd_install(args, dry_run: bool = False) -> int:
     plans = [(t, *plan_target(t, files, args.force)) for t in targets]
     refused = [(t, why) for t, action, why in plans if action == "refuse"]
     launcher = None if args.no_bin else bin_path(args)
-    want_launcher = launcher_text(targets[0])
+    python = find_python()
+    want_launcher = launcher_text(targets[0], python)
     launcher_action = None
     if launcher is not None:
         if not launcher.exists() and not launcher.is_symlink():
@@ -227,7 +257,7 @@ def cmd_install(args, dry_run: bool = False) -> int:
             print(f"refused: {why}", file=sys.stderr)
         print("Nothing written.", file=sys.stderr)
         return 1
-    print(f"{CAPABILITY_ID} {version()} from {ROOT}")
+    print(f"{CAPABILITY_ID} {version()} from {ROOT} (runs with {python})")
     for t, action, why in plans:
         print(f"{_verb(action, dry_run)}: {t}" + (f"  ({why})" if why else ""))
     if launcher is not None and launcher_action is not None:
@@ -250,7 +280,7 @@ def cmd_install(args, dry_run: bool = False) -> int:
         launcher.write_text(want_launcher, encoding="utf-8")
         launcher.chmod(0o755)
         print(f"  wrote {launcher}")
-    name = args.bin_name if launcher is not None else f'python3 "{targets[0] / "scripts" / "status"}"'
+    name = args.bin_name if launcher is not None else f'"{python}" "{targets[0] / "scripts" / "status"}"'
     if launcher is not None and str(launcher.parent) not in os.environ.get("PATH", "").split(os.pathsep):
         print(f"Note: {launcher.parent} is not on PATH; add it, or call {launcher} directly.")
         name = str(launcher)
@@ -311,19 +341,20 @@ def cmd_check(args) -> int:
     if not targets:
         report(False, "no install found (run: python3 scripts/capability.py install)")
         return 1
+    python = find_python()
     for t in targets:
         receipt = read_receipt(t) or {}
         edited, missing = edited_files(t, receipt), missing_files(t, receipt)
         report(not edited and not missing, f"{t}: {len(receipt.get('files') or {})} files match receipt"
                + (f"; edited {edited}" if edited else "") + (f"; missing {missing}" if missing else ""))
         script = t / "scripts" / "status"
-        r = _run([sys.executable, str(script), "--version"])
+        r = _run([python, str(script), "--version"])
         got = "did not run" if r is None else (r.stdout.strip() or r.stderr.strip())
         report(r is not None and r.returncode == 0 and r.stdout.strip() == receipt.get("version"),
                f"{script} --version -> {got}")
         with tempfile.TemporaryDirectory() as tmp:
-            a = _run([sys.executable, str(script), "init", "--title", "Check"], cwd=tmp)
-            b = _run([sys.executable, str(script), "show", "--no-signals", "--no-mark"], cwd=tmp)
+            a = _run([python, str(script), "init", "--title", "Check"], cwd=tmp)
+            b = _run([python, str(script), "show", "--no-signals", "--no-mark"], cwd=tmp)
             report(bool(a and a.returncode == 0 and b and b.returncode == 0 and "CHECK OVERALL" in b.stdout),
                    "status init && status show in a temp project")
     launcher = None if args.no_bin else bin_path(args)
@@ -332,6 +363,13 @@ def cmd_check(args) -> int:
         r = _run([str(launcher), "--version"]) if mine else None
         report(bool(mine and r and r.returncode == 0),
                f"launcher {launcher}" + ("" if mine else " is not ours"))
+        if mine:  # the command a user or agent actually types, not just --version
+            with tempfile.TemporaryDirectory() as tmp:
+                a = _run([str(launcher), "init", "--title", "Check"], cwd=tmp)
+                b = _run([str(launcher), "show", "--no-signals", "--no-mark"], cwd=tmp)
+                err = (a.stderr.strip() if a and a.returncode else "") or (b.stderr.strip() if b and b.returncode else "")
+                report(bool(a and a.returncode == 0 and b and b.returncode == 0 and "CHECK OVERALL" in b.stdout),
+                       f"{launcher.name} init && {launcher.name} show" + (f": {err}" if err else ""))
     return 0 if ok else 1
 
 

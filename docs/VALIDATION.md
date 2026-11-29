@@ -1,8 +1,8 @@
 # Local validation — 2026-11-29
 
 **L0 conformance passes locally on macOS with Python 3.15.2; no harness has been driven in a live session.**
-No publication, users or outside usefulness is claimed. The repository is
-local only.
+Public source at https://github.com/michaeljabbour/amplifier-capability-status
+(2026-11-29). No users or outside usefulness are claimed.
 
 ## Checks run
 
