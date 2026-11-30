@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.1 (2026-11-30)
+
+- Fix: in an agent session the board was shown twice per turn (once in the reply,
+  again by the Stop hook in grey) with "N commits since last report" right after a
+  report. Commits were counted from the project's last report instead of the
+  session's. They now count from the session's own report; a regression test with
+  real git covers it.
+
 ## 0.4.0 (2026-11-29)
 
 - Several terminals, one project: each agent session has its own report schedule

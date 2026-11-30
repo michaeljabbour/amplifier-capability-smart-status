@@ -514,6 +514,38 @@ class SessionTests(unittest.TestCase):
         self.assertEqual(self.as_("a", "due").returncode, 1)              # no tracks left: silent
 
 
+class SessionGitTests(unittest.TestCase):
+    """Regression: the Stop hook re-showed the board right after the agent showed it,
+    because commits were counted from the project's old report, not the session's."""
+
+    @unittest.skipUnless(S.shutil.which("git"), "git not installed")
+    def test_no_repeat_board_after_session_reports(self):
+        with tempfile.TemporaryDirectory() as d:
+            env = {"STATUS_NO_GH": "1", "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid",
+                   "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.invalid"}
+            g = lambda *a: subprocess.run(["git", *a], cwd=d, capture_output=True, env=dict(os.environ, **env))
+            g("init", "-q")
+            g("commit", "-q", "--allow-empty", "-m", "0")
+            run_cli(["init"], d, env)
+            run_cli(["show"], d, env)                       # a project-level report, then work
+            for i in range(3):
+                g("commit", "-q", "--allow-empty", "-m", str(i))
+            me = dict(env, STATUS_SESSION="s1")
+            run_cli(["set", "Work", "-p", "50"], d, me)
+            shown = run_cli(["show"], d, me)
+            self.assertIn("this session", shown.stdout)
+            self.assertNotIn("3 commits since last report", shown.stdout.split("SIGNALS")[1].split("due because")[0])
+            stop = json.dumps({"hook_event_name": "Stop", "cwd": d, "session_id": "s1"})
+            r = run_cli(["hook", "claude-code"], d, env, stop)
+            self.assertEqual(r.stdout, "")                  # just reported: nothing to repeat
+            self.assertEqual(run_cli(["due"], d, me).returncode, 1)
+            g("commit", "-q", "--allow-empty", "-m", "a")
+            g("commit", "-q", "--allow-empty", "-m", "b")
+            g("commit", "-q", "--allow-empty", "-m", "c")
+            r = run_cli(["hook", "claude-code"], d, env, stop)
+            self.assertIn("3 commits since last report", r.stdout)  # new work is still reported
+
+
 class ClaimTests(SessionTests):
     def test_claim_adopts_existing_tracks(self):
         run_cli(["set", "Made by hand", "-p", "50"], self.dir, self.base)  # no session

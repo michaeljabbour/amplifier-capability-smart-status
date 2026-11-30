@@ -1,6 +1,6 @@
 [project]
 name = "amplifier-capability-smart-status"
-version = "0.4.0"
+version = "0.4.1"
 description = "A harness-agnostic project status board: STATUS.md, a progress grid, and when a report is due."
 readme = "README.md"
 requires-python = ">=3.11"

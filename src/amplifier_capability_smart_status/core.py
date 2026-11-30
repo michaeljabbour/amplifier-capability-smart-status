@@ -30,7 +30,7 @@ try:
 except ModuleNotFoundError:  # Python < 3.11
     tomllib = None
 
-VERSION = "0.4.0"
+VERSION = "0.4.1"
 STATUS_FILE = "STATUS.md"
 STATE_DIR = ".status"
 STATE_FILE = "state.json"
@@ -376,10 +376,13 @@ def gh_unavailable_reason(cfg: dict, state: dict, git: dict | None) -> str:
     return "not signed in or unreachable"
 
 
-def collect(root: Path, doc: dict, state: dict, now: float, signals: bool = True):
+def collect(root: Path, doc: dict, state: dict, now: float, signals: bool = True,
+            since: dict | None = None):
+    """git and gh signals. `since` is the state whose last report commits are counted
+    from (a session's own); the gh cache always lives in the project state."""
     if not signals:
         return None, None
-    git = git_signals(root, state, now, doc["due"])
+    git = git_signals(root, since if since is not None else state, now, doc["due"])
     return git, gh_signals(root, state, now, doc["due"], git)
 
 
@@ -874,7 +877,7 @@ def _session_hook(root: Path, doc: dict, state: dict, sid: str, event: str, payl
     sub_state = session_state(state, sid, now)
     if event == "turn":
         tick(sub_state, now, payload.get("tokens") or 0)
-    git, gh = collect(root, doc, state, now)
+    git, gh = collect(root, doc, state, now, since=sub_state)
     reasons = due_reasons(root, sdoc, sub_state, git, gh, now)
     if reasons:
         result.update(due=True, reasons=reasons,
@@ -895,6 +898,7 @@ def cmd_show(args) -> int:
     sdoc = scoped(doc, session_tracks(state, sid)) if sid and not getattr(args, "all", False) else None
     if sdoc is not None and sdoc["tracks"]:
         sub_state = session_state(state, sid, now)
+        git, gh = collect(root, doc, state, now, not args.no_signals, since=sub_state)
         reasons = due_reasons(root, sdoc, sub_state, git, gh, now)
         print(render_scoped(root, doc, sdoc, sub_state, git, gh, now, reasons))
         if not args.no_mark:
@@ -938,7 +942,7 @@ def cmd_due(args) -> int:
         sub_state = session_state(state, sid, now)
         if args.tick:
             tick(sub_state, now, _tokens(args))
-        git, gh = collect(root, doc, state, now)
+        git, gh = collect(root, doc, state, now, since=sub_state)
         reasons = due_reasons(root, sdoc, sub_state, git, gh, now)
         save_state(root, state)
         if args.verbose:
