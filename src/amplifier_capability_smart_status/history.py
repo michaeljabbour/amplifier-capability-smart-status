@@ -155,18 +155,17 @@ def record_milestone(root: Path, tracks: list[dict], now: float, head: str | Non
 # ---------------------------------------------------------- time points ----
 
 def parse_date(text: str) -> float | None:
-    """ISO date or datetime. A bare date means the end of that day (UTC)."""
+    """ISO date or datetime in the user's local time, as `status log` shows them.
+    A bare date means the end of that local day; an explicit offset or Z is honoured."""
     s = text.strip()
     if re.fullmatch(r"\d{4}-\d{2}-\d{2}", s):
-        d = dt.datetime.fromisoformat(s).replace(tzinfo=dt.timezone.utc)
+        d = dt.datetime.fromisoformat(s)  # naive = local midnight
         return (d + dt.timedelta(days=1)).timestamp() - 1
     try:
         d = dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
     except ValueError:
         return None
-    if d.tzinfo is None:
-        d = d.replace(tzinfo=dt.timezone.utc)
-    return d.timestamp()
+    return d.timestamp()  # naive datetimes are local time
 
 
 def find_milestone(records: list[dict], name: str) -> int | None:

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.0 (2026-11-29)
+
+- Several terminals, one project: each agent session has its own report schedule
+  and sees only the tracks it set or claimed. A session that never touched the
+  board gets no automatic report (observed: a session doing unrelated maintenance in
+  the same folder received the whole project board, and its report consumed the
+  other session's). `status show --all` shows everything; outside a session nothing
+  changes. New `status claim [TRACK ...] [--all]`. The session id comes from the hook
+  payload, `CLAUDE_CODE_SESSION_ID`, or `STATUS_SESSION`.
+- Fix: a bare date in `status show --at`/`diff` now means that day in local time, not
+  UTC (in a US evening, `--at today` missed the evening's reports).
+
 ## 0.3.1 (2026-11-29)
 
 - The project is renamed amplifier-capability-status -> amplifier-capability-smart-status

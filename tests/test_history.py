@@ -12,6 +12,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+for _k in ("CLAUDE_CODE_SESSION_ID", "STATUS_SESSION"):  # tests run as no session
+    os.environ.pop(_k, None)
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from amplifier_capability_smart_status import core as S  # noqa: E402
@@ -193,6 +195,27 @@ class GitTests(TempProject):
         today = S.dt.date.today().isoformat()
         self.assertIn(" ~90%", self.run_cli("show", "--at", today))
         self.assertEqual(len(self.run_cli("log").splitlines()), len(self.lines()))
+
+    def test_bare_date_is_the_local_day(self):
+        """Regression: a US evening is already tomorrow in UTC; `--at today` must include it."""
+        import time
+        old = os.environ.get("TZ")
+        os.environ["TZ"] = "America/New_York"
+        time.tzset()
+        try:
+            evening = H.parse_date("2026-11-29T21:30")          # local, = 02:30 UTC on the 30th
+            end = H.parse_date("2026-11-29")
+            assert evening is not None and end is not None
+            self.assertLess(evening, end)
+            self.assertEqual(S.dt.datetime.fromtimestamp(end).strftime("%Y-%m-%d %H:%M:%S"),
+                             "2026-11-29 23:59:59")
+            self.assertEqual(H.parse_date("2026-11-30T02:30:00Z"), evening)
+        finally:
+            if old is None:
+                os.environ.pop("TZ", None)
+            else:
+                os.environ["TZ"] = old
+            time.tzset()
 
     def test_show_mark_off_and_json_do_not_record(self):
         self.run_cli("init")

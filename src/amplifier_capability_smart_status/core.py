@@ -30,7 +30,7 @@ try:
 except ModuleNotFoundError:  # Python < 3.11
     tomllib = None
 
-VERSION = "0.3.1"
+VERSION = "0.4.0"
 STATUS_FILE = "STATUS.md"
 STATE_DIR = ".status"
 STATE_FILE = "state.json"
@@ -865,11 +865,43 @@ def _tokens(args) -> int:
         return 0
 
 
+def _session_hook(root: Path, doc: dict, state: dict, sid: str, event: str, payload: dict,
+                  now: float) -> dict:
+    result = {"due": False, "reasons": [], "report": "", "instruction": ""}
+    sdoc = scoped(doc, session_tracks(state, sid))
+    if not sdoc["tracks"]:
+        return result  # this session never touched the board: say nothing
+    sub_state = session_state(state, sid, now)
+    if event == "turn":
+        tick(sub_state, now, payload.get("tokens") or 0)
+    git, gh = collect(root, doc, state, now)
+    reasons = due_reasons(root, sdoc, sub_state, git, gh, now)
+    if reasons:
+        result.update(due=True, reasons=reasons,
+                      report=render_scoped(root, doc, sdoc, sub_state, git, gh, now, reasons),
+                      instruction=PROMPT_INSTRUCTION.format(reasons="; ".join(reasons)))
+        mark_reported(sub_state, sdoc, git, gh, now)
+        _record(root, doc, now, git)
+    save_state(root, state)
+    return result
+
+
 def cmd_show(args) -> int:
     if getattr(args, "at", None):
         root = _root(args)
         return cmd_show_at(args, root, load(root)[0])
     root, doc, _, state, now, git, gh = _context(args, signals=not args.no_signals)
+    sid = current_session()
+    sdoc = scoped(doc, session_tracks(state, sid)) if sid and not getattr(args, "all", False) else None
+    if sdoc is not None and sdoc["tracks"]:
+        sub_state = session_state(state, sid, now)
+        reasons = due_reasons(root, sdoc, sub_state, git, gh, now)
+        print(render_scoped(root, doc, sdoc, sub_state, git, gh, now, reasons))
+        if not args.no_mark:
+            mark_reported(sub_state, sdoc, git, gh, now)
+            _record(root, doc, now, git)
+        save_state(root, state)
+        return 0
     reasons = due_reasons(root, doc, state, git, gh, now)
     print(render_full(root, doc, state, git, gh, now, reasons))
     if not args.no_mark:
@@ -896,6 +928,22 @@ def cmd_due(args) -> int:
     doc, _ = load(root)
     state = load_state(root)
     now = now_ts()
+    sid = current_session()
+    if sid:
+        sdoc = scoped(doc, session_tracks(state, sid))
+        if not sdoc["tracks"]:
+            if args.verbose:
+                print("not due: this session has no tracks on the board", file=sys.stderr)
+            return 1
+        sub_state = session_state(state, sid, now)
+        if args.tick:
+            tick(sub_state, now, _tokens(args))
+        git, gh = collect(root, doc, state, now)
+        reasons = due_reasons(root, sdoc, sub_state, git, gh, now)
+        save_state(root, state)
+        if args.verbose:
+            print(("due: " + "; ".join(reasons)) if reasons else "not due", file=sys.stderr)
+        return 0 if reasons else 1
     if args.tick:
         tick(state, now, _tokens(args))
     git, gh = collect(root, doc, state, now)
@@ -998,6 +1046,7 @@ def cmd_set(args) -> int:
         doc["tracks"].remove(t)
         write_status(path, doc, body)
         _record(root, doc, now_ts())
+        _claim(root, t["name"], None)
         print(f"removed {t['name']}")
         return 0
     if t is None:
@@ -1024,6 +1073,7 @@ def cmd_set(args) -> int:
         t["evidence"] = []
     if args.evidence:
         t["evidence"] = t["evidence"] + [_text(e) for e in args.evidence if _text(e) not in t["evidence"]]
+    claimed = t["name"]
     if args.rename is not None:
         new_name = _text(args.rename)
         if not new_name:
@@ -1032,7 +1082,34 @@ def cmd_set(args) -> int:
     t["updated_at"] = iso(now_ts())
     write_status(path, doc, body)
     _record(root, doc, now_ts())
+    _claim(root, claimed, t["name"])
     print(render_grid(doc))
+    return 0
+
+
+def cmd_claim(args) -> int:
+    """Make tracks part of this session's view without changing them."""
+    root = _root(args)
+    sid = current_session()
+    if not sid:
+        raise StatusError("no agent session here (CLAUDE_CODE_SESSION_ID or STATUS_SESSION); "
+                          "outside a session every board is the whole project")
+    doc, _ = load(root)
+    if args.all:
+        names = [t["name"] for t in doc["tracks"]]
+    else:
+        if not args.tracks:
+            raise StatusError("name one or more tracks, or pass --all")
+        names = []
+        for n in args.tracks:
+            t = find_track(doc, n)
+            if t is None:
+                raise StatusError(f"no track '{n}'")
+            names.append(t["name"])
+    for n in names:
+        _claim(root, n, n)
+    state = load_state(root)
+    print(f"this session now has {len(session_tracks(state, sid))} of {len(doc['tracks'])} tracks")
     return 0
 
 
@@ -1063,11 +1140,75 @@ def cmd_watch(args) -> int:
         return 0
 
 
+# ------------------------------------------------------------- sessions ----
+# Several agent sessions (terminals) can work in one project. Each one has its own
+# report schedule and sees only the tracks it set or updated; a session that never
+# touched the board gets nothing. `status show --all` is the whole project.
+
+SESSION_KEEP_DAYS = 7
+
+
+def current_session(payload: dict | None = None) -> str:
+    """The calling session: hook payload, then STATUS_SESSION, then Claude Code's env."""
+    sid = ((payload or {}).get("session_id") or os.environ.get("STATUS_SESSION")
+           or os.environ.get("CLAUDE_CODE_SESSION_ID") or "")
+    return re.sub(r"[^A-Za-z0-9._-]", "", str(sid))[:80]
+
+
+def session_state(state: dict, sid: str, now: float) -> dict:
+    """The per-session sub-state (turns, tokens, report, tracks); prunes idle sessions."""
+    sessions = state.setdefault("sessions", {})
+    for k in [k for k, v in sessions.items()
+              if k != sid and now - float((v or {}).get("seen", 0)) > SESSION_KEEP_DAYS * 86400]:
+        del sessions[k]
+    sub_state = sessions.setdefault(sid, {})
+    sub_state["seen"] = now
+    return sub_state
+
+
+def session_tracks(state: dict, sid: str) -> list[str]:
+    return list(((state.get("sessions") or {}).get(sid) or {}).get("tracks") or [])
+
+
+def scoped(doc: dict, names: list[str]) -> dict:
+    """The doc with only these tracks (same title and config)."""
+    return dict(doc, tracks=[t for t in doc["tracks"] if t["name"] in names])
+
+
+def render_scoped(root: Path, doc: dict, sdoc: dict, sub_state: dict, git, gh, now: float,
+                  reasons) -> str:
+    text = render_full(root, sdoc, sub_state, git, gh, now, reasons)
+    head, _, rest = text.partition("\n")
+    note = (f"  (this session: {len(sdoc['tracks'])} of {len(doc['tracks'])} tracks; "
+            "`status show --all` for the whole project)")
+    return head + note + "\n" + rest
+
+
+def _claim(root: Path, old: str | None, new: str | None) -> None:
+    """Record that the calling session set (or renamed, or removed) a track."""
+    sid = current_session()
+    if not sid:
+        return
+    state = load_state(root)
+    sub_state = session_state(state, sid, now_ts())
+    names = [n for n in sub_state.get("tracks") or [] if n not in (old, new)]
+    if new:
+        names.append(new)
+    sub_state["tracks"] = names
+    for other, v in (state.get("sessions") or {}).items():  # a rename follows the track everywhere
+        if other != sid and old and new and old in (v or {}).get("tracks", []):
+            v["tracks"] = [new if n == old else n for n in v["tracks"]]
+    save_state(root, state)
+
+
 def hook_result(root: Path, event: str, payload: dict) -> dict:
     """Shared hook logic for every harness. event: 'turn' (prompt submitted) or 'stop' (turn ended)."""
     doc, _ = load(root)
     state = load_state(root)
     now = now_ts()
+    sid = current_session(payload)
+    if sid:
+        return _session_hook(root, doc, state, sid, event, payload, now)
     if event == "turn":
         tick(state, now, payload.get("tokens") or 0)
     git, gh = collect(root, doc, state, now)
@@ -1271,6 +1412,8 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("show", help="render the board (and record it as the last report)")
     s.add_argument("--no-mark", action="store_true", help="do not count this as a report")
     s.add_argument("--no-signals", action="store_true", help="skip git and gh")
+    s.add_argument("--all", action="store_true",
+                   help="the whole project; inside an agent session the default is that session's tracks")
     s.add_argument("--at", metavar="WHEN",
                    help="history: the board as of a date (YYYY-MM-DD), commit or milestone")
     s.set_defaults(fn=cmd_show)
@@ -1311,6 +1454,12 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("tick", help="count one agent turn")
     s.add_argument("--tokens")
     s.set_defaults(fn=cmd_tick)
+
+    s = sub.add_parser("claim", help="add tracks to this agent session's view (each session sees "
+                                     "only tracks it set or claimed)")
+    s.add_argument("tracks", nargs="*")
+    s.add_argument("--all", action="store_true", help="every track on the board")
+    s.set_defaults(fn=cmd_claim)
 
     s = sub.add_parser("sync", help="refresh the rendered block inside STATUS.md")
     s.set_defaults(fn=cmd_sync)

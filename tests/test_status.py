@@ -11,6 +11,8 @@ from contextlib import redirect_stdout
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+for _k in ("CLAUDE_CODE_SESSION_ID", "STATUS_SESSION"):  # tests run as no session
+    os.environ.pop(_k, None)
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from amplifier_capability_smart_status import core as S  # noqa: E402
@@ -452,6 +454,74 @@ class PackageTests(unittest.TestCase):
                     [sys.executable, "-m", "amplifier_capability_smart_status", "--version"]):
             r = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT / "src")
             self.assertEqual(r.stdout.strip(), S.VERSION, r.stderr)
+
+
+class SessionTests(unittest.TestCase):
+    """Several terminals in one project: each sees and is nagged about only its own tracks."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        self.base = {"PATH": str(self.dir / "nobin")}
+        run_cli(["init", "--title", "Proj"], self.dir, self.base)
+        run_cli(["set", "First track", "--remove"], self.dir, self.base)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def as_(self, sid, *args, stdin=""):
+        return run_cli(list(args), self.dir, dict(self.base, STATUS_SESSION=sid), stdin)
+
+    def hook(self, sid, event="UserPromptSubmit"):
+        payload = {"hook_event_name": event, "cwd": str(self.dir), "session_id": sid}
+        return run_cli(["hook", "claude-code"], self.dir, self.base, json.dumps(payload))
+
+    def test_each_session_sees_only_its_tracks(self):
+        self.as_("warp", "set", "Warp build", "-p", "80", "--waiting", "Install the APK")
+        self.as_("sparks", "set", "Patch the Sparks", "-p", "30")
+        warp = self.as_("warp", "show", "--no-signals").stdout
+        self.assertIn("Warp build", warp)
+        self.assertNotIn("Patch the Sparks", warp)
+        self.assertIn("this session: 1 of 2 tracks", warp)
+        self.assertIn("Install the APK", warp)
+        full = self.as_("warp", "show", "--all", "--no-signals").stdout
+        self.assertIn("Patch the Sparks", full)
+        self.assertNotIn("this session", full)
+        outside = run_cli(["show", "--no-signals"], self.dir, self.base).stdout
+        self.assertIn("Patch the Sparks", outside)                        # no session: whole project
+
+    def test_untouched_session_gets_no_board(self):
+        self.as_("warp", "set", "Warp build", "-p", "80")
+        r = self.hook("bystander")
+        self.assertEqual((r.returncode, r.stdout), (0, ""))
+        self.assertEqual(self.as_("bystander", "due").returncode, 1)
+        self.assertIn("Warp build", self.as_("bystander", "show", "--no-signals").stdout)  # asked: shown
+
+    def test_schedules_are_separate(self):
+        self.as_("a", "set", "A work", "-p", "10")
+        self.as_("b", "set", "B work", "-p", "10")
+        r = self.hook("a")                                               # first report for a
+        self.assertIn("A work", r.stdout)
+        self.assertNotIn("B work", r.stdout)
+        self.assertEqual(self.hook("a").stdout, "")                     # a just reported
+        self.assertIn("B work", self.hook("b").stdout)                   # b's report not consumed by a
+
+    def test_rename_and_remove_follow_the_claim(self):
+        self.as_("a", "set", "Old name", "-p", "10")
+        self.as_("a", "set", "Old name", "--rename", "New name")
+        self.assertIn("New name", self.as_("a", "show", "--no-signals").stdout)
+        self.as_("a", "set", "New name", "--remove")
+        self.assertEqual(self.as_("a", "due").returncode, 1)              # no tracks left: silent
+
+
+class ClaimTests(SessionTests):
+    def test_claim_adopts_existing_tracks(self):
+        run_cli(["set", "Made by hand", "-p", "50"], self.dir, self.base)  # no session
+        self.assertEqual(self.as_("a", "due").returncode, 1)
+        r = self.as_("a", "claim", "--all")
+        self.assertIn("this session now has 1 of 1 tracks", r.stdout)
+        self.assertIn("Made by hand", self.hook("a").stdout)
+        self.assertNotEqual(run_cli(["claim", "--all"], self.dir, self.base).returncode, 0)  # no session
 
 
 class InstallHooksGitTests(unittest.TestCase):

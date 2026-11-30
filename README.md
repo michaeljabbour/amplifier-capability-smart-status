@@ -102,6 +102,7 @@ something else, such as `pstatus`.
 | `status tick [--tokens N]` | Count one agent turn and, optionally, the tokens spent in it. |
 | `status json` | Everything above as JSON. |
 | `status watch [-n 10]` | Redraw every N seconds for a terminal pane. Never counts as a report. |
+| `status claim [TRACK ...] [--all]` | Add tracks to this agent session's view without changing them (see Several terminals, one project). |
 | `status sync` | Refresh the rendered block inside `STATUS.md`. |
 | `status hook claude-code` / `status hook json` | Hook entry points (below). |
 | `status install-hooks --harness claude-code\|git\|agents-md [--yes]` | Print exactly what it would write into this project; write it only with `--yes`. |
@@ -186,6 +187,19 @@ A line looks like this (keys are short on purpose):
 `k` is `r` report, `m` milestone or `i` inferred; `c` holds only the changed
 fields (`p` percent, `s` state, `b` blocked, `w` waiting, `e` evidence linked);
 `x` lists removed tracks.
+
+## Several terminals, one project
+
+`STATUS.md` is one shared board, but each agent session (terminal) gets its own
+view and its own report schedule. A session sees the tracks it set (`status set`)
+or claimed (`status claim`); a session that never touched the board gets no
+automatic reports, so a terminal doing unrelated work in the same folder is left
+alone. `status show --all` is always the whole project, and outside an agent
+session every command works on the whole project as before.
+
+The session comes from the hook payload or `CLAUDE_CODE_SESSION_ID` (Claude Code);
+other harnesses can set `STATUS_SESSION`. Per-session counters live in
+`.status/state.json` and sessions idle for 7 days are forgotten.
 
 ## Triggers: when is a report due
 

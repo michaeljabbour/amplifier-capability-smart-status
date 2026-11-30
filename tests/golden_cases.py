@@ -88,11 +88,12 @@ def _cli(S, argv, cwd: Path, stdin: str = "") -> str:
 
 def cases(S) -> dict[str, str]:
     env_keys = ("TZ", "STATUS_NO_GIT", "STATUS_NO_GH", "STATUS_TOKENS", "STATUS_PROJECT",
-                "CLAUDE_PROJECT_DIR")
+                "CLAUDE_PROJECT_DIR", "CLAUDE_CODE_SESSION_ID", "STATUS_SESSION")
     saved_env = {k: os.environ.get(k) for k in env_keys}
     saved_now = S.now_ts
     os.environ.update(TZ="UTC", STATUS_NO_GIT="1", STATUS_NO_GH="1")
-    for k in ("STATUS_TOKENS", "STATUS_PROJECT", "CLAUDE_PROJECT_DIR"):
+    for k in ("STATUS_TOKENS", "STATUS_PROJECT", "CLAUDE_PROJECT_DIR", "CLAUDE_CODE_SESSION_ID",
+              "STATUS_SESSION"):  # the golden board is the whole-project view
         os.environ.pop(k, None)
     time.tzset()
     S.now_ts = lambda: NOW

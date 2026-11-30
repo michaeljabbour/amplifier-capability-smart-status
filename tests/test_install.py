@@ -11,6 +11,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+for _k in ("CLAUDE_CODE_SESSION_ID", "STATUS_SESSION"):  # tests run as no session
+    os.environ.pop(_k, None)
 INSTALLER = ROOT / "scripts" / "capability.py"
 RECEIPT = ".capability-receipt.json"
 

@@ -14,6 +14,14 @@ otherwise `python3 <this skill's folder>/scripts/status`.
 results, phases), add them as tracks with `STATUS set` and show the board. A bare
 "status" from the user means this board, not a summary in your own format.
 
+## Your tracks, not everyone's
+
+Several sessions can work in one project. In yours, `STATUS show` and the
+automatic reports cover only the tracks you set or claimed, so put your work on
+the board with `STATUS set`. If you take over existing work, run
+`STATUS claim "<track>"` (or `STATUS claim --all` when you own the whole board).
+When the user wants the whole project, use `STATUS show --all`.
+
 ## When the user asks for status
 
 1. If there is no `STATUS.md`, ask before creating one with `STATUS init`.

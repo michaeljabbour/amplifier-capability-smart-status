@@ -1,6 +1,6 @@
 bundle:
   name: status-behavior
-  version: 0.3.1
+  version: 0.4.0
   description: |
     Wires the status skill (tool-skills) and the hooks-status module onto a host
     bundle. On prompt:submit the hook counts a turn and, when a report is due,

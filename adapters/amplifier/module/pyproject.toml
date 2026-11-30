@@ -1,6 +1,6 @@
 [project]
 name = "amplifier-module-hooks-status"
-version = "0.3.1"
+version = "0.4.0"
 description = "Amplifier hook: show the STATUS.md project board when a report is due"
 requires-python = ">=3.11"
 dependencies = ["amplifier-core"]

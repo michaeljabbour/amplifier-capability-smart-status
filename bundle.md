@@ -1,7 +1,7 @@
 ---
 bundle:
   name: status
-  version: 0.3.1
+  version: 0.4.0
   description: >-
     Keeps a plain STATUS.md project board and shows it (progress grid, parallel
     work, blockers, what waits on you) when a report is due: the status skill
